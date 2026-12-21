@@ -63,11 +63,6 @@ class UserViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin,
         instance.is_active = False
         instance.save(update_fields=["is_active"])
 
-    @action(detail=False, methods=["get", "patch"])
+    @action(detail=False, methods=["get"])
     def me(self, request):
-        if request.method == "PATCH":
-            serializer = self.get_serializer(request.user, data=request.data, partial=True)
-            serializer.is_valid(raise_exception=True)
-            serializer.save()
-            return Response(serializer.data)
         return Response(self.get_serializer(request.user).data)
