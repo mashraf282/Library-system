@@ -1,15 +1,19 @@
 from django.db import transaction
 from rest_framework.authtoken.models import Token
-from rest_framework.permissions import AllowAny, IsAdminUser, IsAuthenticated
+from rest_framework.permissions import AllowAny, IsAdminUser, IsAuthenticated, IsAuthenticatedOrReadOnly
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework.decorators import action
 from rest_framework import status, mixins, viewsets, filters, serializers
 from django.contrib.auth.models import update_last_login
+<<<<<<< HEAD
 from drf_spectacular.utils import extend_schema, inline_serializer
+=======
+from django.db.models import ProtectedError
+>>>>>>> 8a2f29b (added Book, Author, Publisher and Category models, views and urls)
 
-from .models import User
-from .serializers import SignupSerializer, LoginSerializer, UserSerializer
+from .models import *
+from .serializers import *
 from .permissions import IsAdminOrSelf
 
 # --- Auth ---
@@ -76,3 +80,51 @@ class UserViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin,
     @action(detail=False, methods=["get"])
     def me(self, request):
         return Response(self.get_serializer(request.user).data)
+
+# --- Books ---
+
+class BookViewSet(viewsets.ModelViewSet):
+    queryset = Book.objects.select_related(
+        "author", "publisher", "category"
+    ).order_by("id")
+    serializer_class = BookSerializer
+    filter_backends = [filters.SearchFilter]
+    search_fields = ["title", "isbn", "author__name", "category__name"]
+
+    def get_permissions(self):
+        if self.action in ["list", "retrieve"]:
+            return [IsAuthenticatedOrReadOnly()]
+        return [IsAdminUser()]
+
+class CatalogViewSet(viewsets.ModelViewSet):
+    filter_backends = [filters.SearchFilter]
+    search_fields = ["name"]
+
+    def get_permissions(self):
+        if self.action in ["list", "retrieve"]:
+            return [AllowAny()]
+        return [IsAdminUser()]
+
+    def destroy(self, request, *args, **kwargs):
+        try:
+            return super().destroy(request, *args, **kwargs)
+        except ProtectedError:
+            return Response(
+                {"detail": "This item still has books."},
+                status=status.HTTP_409_CONFLICT,
+            )
+
+class AuthorViewSet(CatalogViewSet):
+    queryset = Author.objects.order_by("id")
+    serializer_class = AuthorSerializer
+
+class CategoryViewSet(CatalogViewSet):
+    queryset = Category.objects.order_by("id")
+    serializer_class = CategorySerializer
+
+class PublisherViewSet(CatalogViewSet):
+    queryset = Publisher.objects.order_by("id")
+    serializer_class = PublisherSerializer
+
+    def get_permissions(self):
+        return [IsAdminUser()] 

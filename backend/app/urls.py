@@ -4,6 +4,10 @@ from .views import *
 
 router = DefaultRouter(trailing_slash=False)
 router.register("users", UserViewSet)
+router.register("books", BookViewSet)
+router.register("authors", AuthorViewSet)
+router.register("publishers", PublisherViewSet)
+router.register("categories", CategoryViewSet)
 
 urlpatterns = [
     path("auth/signup", SignupView.as_view()),

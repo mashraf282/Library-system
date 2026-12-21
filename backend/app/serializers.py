@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import User
+from . import models
 from django.contrib.auth.password_validation import validate_password
 from django.contrib.auth import authenticate
 from django.core.exceptions import ValidationError as DjangoValidationError
@@ -8,7 +8,7 @@ from django.core.exceptions import ValidationError as DjangoValidationError
 
 class SignupSerializer(serializers.ModelSerializer):
     class Meta:
-        model = User
+        model = models.User
         fields = ["username", "password", "email", "first_name",
                   "last_name", "phone", "shipping_address", "id"]
         read_only_fields = ["id"]
@@ -19,7 +19,7 @@ class SignupSerializer(serializers.ModelSerializer):
         }
         
     def validate(self, attrs):
-        user = User(**{k: v for k, v in attrs.items() if k != "password"})
+        user = models.User(**{k: v for k, v in attrs.items() if k != "password"})
         password = attrs["password"]
         try:
             validate_password(password, user)
@@ -28,7 +28,7 @@ class SignupSerializer(serializers.ModelSerializer):
         return attrs
 
     def create(self, validated_data):
-        return User.objects.create_user(**validated_data)
+        return models.User.objects.create_user(**validated_data)
 
 class LoginSerializer(serializers.Serializer):
     username = serializers.CharField()
@@ -48,7 +48,7 @@ class LoginSerializer(serializers.Serializer):
 
 class UserSerializer(serializers.ModelSerializer):
     class Meta:
-        model = User
+        model = models.User
         fields = ["id", "username", "email", "first_name", "last_name", "phone",
                   "shipping_address", "password", "is_staff", "is_active", "date_joined"]
         read_only_fields = ["id", "is_staff", "is_active", "date_joined"]
@@ -77,3 +77,27 @@ class UserSerializer(serializers.ModelSerializer):
             user.set_password(password)
             user.save(update_fields=["password"])
         return user
+
+class AuthorSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = models.Author
+        fields = ["id", "name"]
+
+class PublisherSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = models.Publisher
+        fields = ["id", "name", "phone", "address"]
+
+
+class CategorySerializer(serializers.ModelSerializer):
+    class Meta:
+        model = models.Category
+        fields = ["id", "name"]
+
+class BookSerializer(serializers.ModelSerializer):
+    author_detail = AuthorSerializer(source="author", read_only=True)
+
+    class Meta:
+        model = models.Book
+        fields = ["id", "title", "publication_year", "price", "stock",
+                  "publisher", "category", "author", "author_detail"]
