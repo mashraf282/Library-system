@@ -6,11 +6,8 @@ from rest_framework.views import APIView
 from rest_framework.decorators import action
 from rest_framework import status, mixins, viewsets, filters, serializers
 from django.contrib.auth.models import update_last_login
-<<<<<<< HEAD
 from drf_spectacular.utils import extend_schema, inline_serializer
-=======
 from django.db.models import ProtectedError
->>>>>>> 8a2f29b (added Book, Author, Publisher and Category models, views and urls)
 
 from .models import *
 from .serializers import *
