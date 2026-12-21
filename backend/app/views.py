@@ -4,8 +4,9 @@ from rest_framework.permissions import AllowAny, IsAdminUser, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework.decorators import action
-from rest_framework import status, mixins, viewsets, filters
+from rest_framework import status, mixins, viewsets, filters, serializers
 from django.contrib.auth.models import update_last_login
+from drf_spectacular.utils import extend_schema, inline_serializer
 
 from .models import User
 from .serializers import SignupSerializer, LoginSerializer, UserSerializer
@@ -13,9 +14,16 @@ from .permissions import IsAdminOrSelf
 
 # --- Auth ---
 
+# Shape of the signup and login responses, for the API docs
+AuthResponse = inline_serializer(
+    name="AuthResponse",
+    fields={"token": serializers.CharField(), "user": UserSerializer()},
+)
+
 class SignupView(APIView):
     permission_classes = [AllowAny]
 
+    @extend_schema(request=SignupSerializer, responses={201: AuthResponse})
     def post(self, request):
         serializer = SignupSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -27,7 +35,8 @@ class SignupView(APIView):
 
 class LoginView(APIView):
     permission_classes = [AllowAny]
-    
+
+    @extend_schema(request=LoginSerializer, responses={200: AuthResponse})
     def post(self, request):
         serializer = LoginSerializer(data=request.data, context={"request": request})
         serializer.is_valid(raise_exception=True)
@@ -38,6 +47,7 @@ class LoginView(APIView):
                         status=status.HTTP_200_OK)
 
 class LogoutView(APIView):
+    @extend_schema(request=None, responses={204: None})
     def post(self, request):
         request.auth.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)

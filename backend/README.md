@@ -43,7 +43,12 @@ python manage.py createsuperuser   # first time only: create an admin account
 python manage.py runserver
 ```
 
-The API is served at http://127.0.0.1:8000/api/ and the Django admin at http://127.0.0.1:8000/admin/.
+| URL                                | What it is                                  |
+| ---------------------------------- | ------------------------------------------- |
+| http://127.0.0.1:8000/api/         | The API                                     |
+| http://127.0.0.1:8000/api/docs     | Interactive API docs (Swagger UI)           |
+| http://127.0.0.1:8000/api/schema   | The OpenAPI schema file the docs are built from |
+| http://127.0.0.1:8000/admin/       | Django admin                                |
 
 Run `python manage.py migrate` again whenever you pull changes that include new migrations.
 
@@ -64,6 +69,18 @@ python manage.py migrate          # applies it to the database
 ## Calling the API
 
 The endpoints are listed in the [main README](../README.md#api). Paths have no trailing slash, and all are under `/api/`.
+
+### Interactive docs
+
+http://127.0.0.1:8000/api/docs lists every endpoint with its request and response fields, generated from the code, and lets you send requests from the browser:
+
+1. Open `auth/login`, click **Try it out**, enter a username and password, and click **Execute**.
+2. Copy the `token` from the response.
+3. Click **Authorize** at the top of the page and enter `Token <token>`, including the word `Token`.
+
+Every request you send from the page is then authenticated. Views written as plain `APIView` classes are left out of the docs unless they have an `@extend_schema` decorator (from `drf_spectacular.utils`) describing their request and response. Run `python manage.py spectacular --validate > /dev/null` to list any views the docs are missing.
+
+### From the command line
 
 Most endpoints require a token. Get one from `/api/auth/login` (or `/api/auth/signup`) and send it in the `Authorization` header with the prefix `Token`, not `Bearer`:
 
