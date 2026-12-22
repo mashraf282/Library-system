@@ -17,6 +17,8 @@ def validate_not_future_year(value):
     if value > current_year():
         raise ValidationError(f"Publication year can't be after {current_year()}.")
 
+# --- Users ---
+
 class User(AbstractUser):
     REQUIRED_FIELDS = ["email", "first_name", "last_name"]
 
@@ -40,6 +42,8 @@ class User(AbstractUser):
                 name="user_identification_required",
             )
         ]
+
+# --- Books ---
 
 class Author(models.Model):
     name = models.CharField(max_length=255)
@@ -91,3 +95,44 @@ class Book(models.Model):
                 name="book_restock_amount_positive",
             ),
         ]
+
+# --- User Experience ---
+
+class CartItem(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="cart_items")
+    book = models.ForeignKey(Book, on_delete=models.CASCADE)
+    quantity = models.PositiveIntegerField(validators=[MinValueValidator(1)])
+
+    @property
+    def line_total(self):
+        return self.book.price * self.quantity
+    
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["user", "book"], name="unique_cart_line"),
+            models.CheckConstraint(condition=models.Q(quantity__gte=1), name="cart_quantity_positive"),
+        ]
+
+class UserOrder(models.Model):
+    user = models.ForeignKey(User, on_delete=models.PROTECT, related_name="orders")
+    order_date = models.DateTimeField(auto_now_add=True)
+    
+    @property
+    def total(self):
+        return sum(item.line_total for item in self.items.all())
+
+class UserOrderItem(models.Model):
+    order = models.ForeignKey(UserOrder, on_delete=models.CASCADE, related_name="items")
+    book = models.ForeignKey(Book, on_delete=models.PROTECT)
+    quantity = models.PositiveIntegerField()
+    unit_price = models.DecimalField(max_digits=8, decimal_places=2)
+    
+    @property
+    def line_total(self):
+        return self.unit_price * self.quantity
+    
+    class Meta:
+            constraints = [
+                models.UniqueConstraint(fields=["order", "book"], name="unique_user_order_line"),
+                models.CheckConstraint(condition=models.Q(quantity__gte=1), name="user_order_quantity_positive"),
+            ]

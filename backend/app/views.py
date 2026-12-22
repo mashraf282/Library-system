@@ -1,4 +1,4 @@
-from django.db import transaction
+from django.db import IntegrityError, OperationalError, transaction
 from rest_framework.authtoken.models import Token
 from rest_framework.permissions import AllowAny, IsAdminUser, IsAuthenticated, IsAuthenticatedOrReadOnly
 from rest_framework.response import Response
@@ -7,7 +7,7 @@ from rest_framework.decorators import action
 from rest_framework import status, mixins, viewsets, filters, serializers
 from django.contrib.auth.models import update_last_login
 from drf_spectacular.utils import extend_schema, inline_serializer
-from django.db.models import ProtectedError
+from django.db.models import ProtectedError, F, Sum
 
 from .models import *
 from .serializers import *
@@ -123,3 +123,72 @@ class PublisherViewSet(CatalogViewSet):
 
     def get_permissions(self):
         return [IsAdminUser()] 
+
+# --- User Experience ---
+
+class CartView(APIView):
+    @extend_schema(responses={200: CartSerializer})
+    def get(self, request):
+        items = CartItem.objects.filter(user=request.user).select_related("book")
+        total = items.aggregate(total=Sum(F("quantity") * F("book__price")))["total"] or 0
+        return Response(CartSerializer({"items": items, "total": total}).data)
+
+class CartItemViewSet(mixins.CreateModelMixin, mixins.UpdateModelMixin,
+                      mixins.DestroyModelMixin, viewsets.GenericViewSet):
+    serializer_class = CartItemSerializer
+    http_method_names = ["post", "patch", "delete"]
+    lookup_field = "book__isbn"
+    lookup_url_kwarg = "isbn"
+
+    def get_queryset(self):
+        return CartItem.objects.filter(user=self.request.user).select_related("book")
+
+    def perform_create(self, serializer):
+        serializer.save(user=self.request.user)
+        
+class UserOrderViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin,
+                       mixins.CreateModelMixin, viewsets.GenericViewSet):
+    serializer_class = UserOrderSerializer
+
+    def get_queryset(self):
+        qs = UserOrder.objects.prefetch_related("items__book").order_by("-order_date")
+        if self.request.user.is_staff:
+            return qs
+        return qs.filter(user=self.request.user)
+    
+    @extend_schema(request=CheckoutSerializer, responses={201: UserOrderSerializer})
+    def create(self, request, *args, **kwargs):
+        CheckoutSerializer(data=request.data).is_valid(raise_exception=True)
+
+        try:
+            with transaction.atomic():
+                cart = list(CartItem.objects.filter(user=request.user)
+                            .select_related("book")
+                            .select_for_update()
+                            .order_by("book_id"))
+                if not cart:
+                    raise ValidationError({"detail": "Your cart is empty."})
+
+                problems = [item.book.isbn for item in cart
+                            if not item.book.is_active or item.quantity > item.book.stock]
+                if problems:
+                    raise ValidationError({"detail": "Some books are unavailable "
+                                           "or don't have enough stock.", "isbns": problems})
+
+                order = UserOrder.objects.create(user=request.user)
+                UserOrderItem.objects.bulk_create([
+                    UserOrderItem(order=order, book=item.book, quantity=item.quantity,
+                                  unit_price=item.book.price)
+                    for item in cart
+                ])
+                for item in cart:
+                    Book.objects.filter(pk=item.book_id).update(
+                        stock=F("stock") - item.quantity)
+                CartItem.objects.filter(user=request.user).delete()
+
+        except (IntegrityError, OperationalError) as e:
+            if e.args[0] in (1644, 3819):   # trigger SIGNAL / CHECK constraint
+                raise ValidationError({"detail": "Not enough stock to complete the order."})
+            raise
+
+        return Response(UserOrderSerializer(order).data, status=status.HTTP_201_CREATED)

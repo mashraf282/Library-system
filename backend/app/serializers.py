@@ -3,7 +3,7 @@ from . import models
 from django.contrib.auth.password_validation import validate_password
 from django.contrib.auth import authenticate
 from django.core.exceptions import ValidationError as DjangoValidationError
-
+from django.db.models import F
 # --- Auth ---
 
 class SignupSerializer(serializers.ModelSerializer):
@@ -118,3 +118,59 @@ class BookSerializer(serializers.ModelSerializer):
         if authors is not None:
             book.authors.set(authors)
         return book
+
+# --- User Experience ---
+
+class CartItemSerializer(serializers.ModelSerializer):
+    isbn = serializers.SlugRelatedField(
+        source="book", slug_field="isbn",
+        queryset=models.Book.objects.filter(is_active=True))
+    title = serializers.CharField(source="book.title", read_only=True)
+    unit_price = serializers.DecimalField(source="book.price", max_digits=8,
+                                          decimal_places=2, read_only=True)
+    line_total = serializers.DecimalField(max_digits=10, decimal_places=2, read_only=True)
+
+    class Meta:
+        model = models.CartItem
+        fields = ["isbn", "title", "unit_price", "quantity", "line_total"]
+
+    def create(self, validated_data):
+        item, created = models.CartItem.objects.get_or_create(
+            user=validated_data["user"],
+            book=validated_data["book"],
+            defaults={"quantity": validated_data["quantity"]},
+        )
+        if not created:
+            item.quantity = F("quantity") + validated_data["quantity"]
+            item.save(update_fields=["quantity"])
+            item.refresh_from_db()
+        return item
+
+    def update(self, instance, validated_data):
+        validated_data.pop("book", None)
+        return super().update(instance, validated_data)
+    
+class CartSerializer(serializers.Serializer):
+    items = CartItemSerializer(many=True)
+    total = serializers.DecimalField(max_digits=10, decimal_places=2)
+    
+class CheckoutSerializer(serializers.Serializer):
+    card_number = serializers.RegexField(r"^\d{13,19}$", write_only=True)
+    expiry = serializers.RegexField(r"^(0[1-9]|1[0-2])/\d{2}$", write_only=True)  # MM/YY
+
+class UserOrderItemSerializer(serializers.ModelSerializer):
+    isbn = serializers.CharField(source="book.isbn", read_only=True)
+    title = serializers.CharField(source="book.title", read_only=True)
+    line_total = serializers.DecimalField(max_digits=10, decimal_places=2, read_only=True)
+
+    class Meta:
+        model = models.UserOrderItem
+        fields = ["isbn", "title", "quantity", "unit_price", "line_total"]
+
+class UserOrderSerializer(serializers.ModelSerializer):
+    items = UserOrderItemSerializer(many=True, read_only=True)
+    total = serializers.DecimalField(max_digits=10, decimal_places=2, read_only=True)
+
+    class Meta:
+        model = models.UserOrder
+        fields = ["id", "order_date", "total", "items"]
