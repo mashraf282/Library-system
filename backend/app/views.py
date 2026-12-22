@@ -194,3 +194,25 @@ class UserOrderViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin,
             raise
 
         return Response(UserOrderSerializer(order).data, status=status.HTTP_201_CREATED)
+
+class BookOrderViewSet(viewsets.ModelViewSet):
+    queryset = BookOrder.objects.select_related("book").order_by("-order_date", "-id")
+    serializer_class = BookOrderSerializer
+    permission_classes = [IsAdminUser]
+    http_method_names = ["get", "post", "patch", "head", "options"]
+    filter_backends = [filters.SearchFilter]
+    search_fields = ["book__isbn", "book__title", "=id"]
+
+    @action(detail=True, methods=["post"])
+    def receive(self, request, pk=None):
+        with transaction.atomic():
+            order = BookOrder.objects.select_for_update().get(pk=pk)
+            if order.status == "received":
+                return Response({"detail": "Already received."},
+                                status=status.HTTP_409_CONFLICT)
+            order.status = "received"
+            order.save(update_fields=["status"])
+            Book.objects.filter(pk=order.book_id).update(
+                stock=F("stock") + order.quantity)
+        return Response(self.get_serializer(order).data)
+

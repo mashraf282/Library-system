@@ -2,7 +2,9 @@ from django.db import models
 from django.contrib.auth.models import AbstractUser
 from django.core.validators import RegexValidator, MinValueValidator
 from django.core.exceptions import ValidationError
+from django.forms.formsets import IntegerField
 from django.utils import timezone
+from rest_framework.serializers import BooleanField
 
 phone_validator = RegexValidator(r"^\+?\d{7,15}$", "Enter a valid phone number.")
 isbn_validator = RegexValidator(r"^\d+$", "Enter a valid ISBN number.")
@@ -132,7 +134,28 @@ class UserOrderItem(models.Model):
         return self.unit_price * self.quantity
     
     class Meta:
-            constraints = [
-                models.UniqueConstraint(fields=["order", "book"], name="unique_user_order_line"),
-                models.CheckConstraint(condition=models.Q(quantity__gte=1), name="user_order_quantity_positive"),
-            ]
+        constraints = [
+            models.UniqueConstraint(fields=["order", "book"], name="unique_user_order_line"),
+            models.CheckConstraint(condition=models.Q(quantity__gte=1), name="user_order_quantity_positive"),
+        ]
+
+class BookOrder(models.Model):
+    book = models.ForeignKey(Book, on_delete=models.PROTECT, related_name="book")
+    quantity = models.IntegerField(validators=[MinValueValidator(1)])
+    unit_price = models.DecimalField(max_digits=8, decimal_places=2)
+    status = models.BooleanField(default=True)
+    order_date = models.DateField(default=timezone.localdate())
+
+    @property
+    def line_total(self):
+        return self.unit_price * self.quantity
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(quantity__gte=1),
+                name="order_quantity_gte_1"),
+            models.CheckConstraint(
+                condition=models.Q(unit_price__gte=0),
+                name="order_unit_price_gte_0"),
+        ]

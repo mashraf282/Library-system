@@ -195,3 +195,13 @@ class UserOrderSerializer(serializers.ModelSerializer):
     class Meta:
         model = models.UserOrder
         fields = ["id", "order_date", "total", "items"]
+
+class BookOrderSerializer(serializers.ModelSerializer):
+    isbn = serializers.CharField(source="book.isbn", read_only=True)
+    line_total = serializers.DecimalField(
+        max_digits=12, decimal_places=2, read_only=True)
+    
+    class Meta:
+        model = models.BookOrder
+        fields = ["id", "book", "isbn", "quantity", "unit_price", "line_total", "status", "order_date"]
+        read_only_fields = ["unit_price", "status"]
