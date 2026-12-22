@@ -12,6 +12,7 @@ from django.db.models import ProtectedError, F, Sum
 from .models import *
 from .serializers import *
 from .permissions import IsAdminOrSelf
+from rest_framework.exceptions import ValidationError
 
 # --- Auth ---
 
@@ -50,6 +51,7 @@ class LoginView(APIView):
 class LogoutView(APIView):
     @extend_schema(request=None, responses={204: None})
     def post(self, request):
+        request.user.cart_items.all().delete()
         request.auth.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
     

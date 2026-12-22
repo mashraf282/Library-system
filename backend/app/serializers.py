@@ -4,6 +4,7 @@ from django.contrib.auth.password_validation import validate_password
 from django.contrib.auth import authenticate
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db.models import F
+from django.utils import timezone
 # --- Auth ---
 
 class SignupSerializer(serializers.ModelSerializer):
@@ -157,6 +158,26 @@ class CartSerializer(serializers.Serializer):
 class CheckoutSerializer(serializers.Serializer):
     card_number = serializers.RegexField(r"^\d{13,19}$", write_only=True)
     expiry = serializers.RegexField(r"^(0[1-9]|1[0-2])/\d{2}$", write_only=True)  # MM/YY
+
+    def validate_card_number(self, value):
+        total = 0
+        for i, digit in enumerate(reversed(value)):
+            n = int(digit)
+            if i % 2 == 1:
+                n *= 2
+                if n > 9:
+                    n -= 9
+            total += n
+        if total % 10 != 0:
+            raise serializers.ValidationError("Invalid card number.")
+        return value
+
+    def validate_expiry(self, value):
+        month, year = value.split("/")
+        today = timezone.localdate()
+        if (2000 + int(year), int(month)) < (today.year, today.month):
+            raise serializers.ValidationError("This card has expired.")
+        return value
 
 class UserOrderItemSerializer(serializers.ModelSerializer):
     isbn = serializers.CharField(source="book.isbn", read_only=True)
