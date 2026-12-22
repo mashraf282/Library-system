@@ -1,12 +1,21 @@
-from enum import unique
-from os import write
-
 from django.db import models
 from django.contrib.auth.models import AbstractUser
-from django.core.validators import RegexValidator, MaxValueValidator, MinValueValidator
-from datetime import date 
+from django.core.validators import RegexValidator, MinValueValidator
+from django.core.exceptions import ValidationError
+from django.utils import timezone
 
 phone_validator = RegexValidator(r"^\+?\d{7,15}$", "Enter a valid phone number.")
+isbn_validator = RegexValidator(r"^\d+$", "Enter a valid ISBN number.")
+
+def current_year():
+    return timezone.localdate().year
+
+# A plain function instead of MaxValueValidator(current_year): DRF rewrites
+# MaxValueValidator into its own max_value check, which prints the function
+# object in the error message instead of the year.
+def validate_not_future_year(value):
+    if value > current_year():
+        raise ValidationError(f"Publication year can't be after {current_year()}.")
 
 class User(AbstractUser):
     REQUIRED_FIELDS = ["email", "first_name", "last_name"]
@@ -20,11 +29,14 @@ class User(AbstractUser):
     class Meta:
         constraints = [
             models.CheckConstraint(
-                condition=models.Q(is_staff=True) | (~models.Q(phone="") & ~models.Q(shipping_address="")),
+                condition=models.Q(is_staff=True) | 
+                         (~models.Q(phone="") & ~models.Q(shipping_address="")),
                 name="customer_contact_required",
             ),
             models.CheckConstraint(
-                condition=(~models.Q(first_name="") & ~models.Q(last_name="") & ~models.Q(email="")),
+                condition=(~models.Q(first_name="") & 
+                           ~models.Q(last_name="") &
+                           ~models.Q(email="")),
                 name="user_identification_required",
             )
         ]
@@ -41,21 +53,41 @@ class Publisher(models.Model):
 class Category(models.Model):
     name = models.CharField(max_length=255, unique=True)
 
+class BookAuthor(models.Model):
+    book = models.ForeignKey("Book", on_delete=models.CASCADE)
+    author = models.ForeignKey(Author, on_delete=models.PROTECT)
+
+    class Meta:
+        db_table = "book_author"
+        constraints = [
+            models.UniqueConstraint(fields=["book", "author"], name="unique_book_author"),
+        ]
+
 class Book(models.Model):
-    isbn = models.CharField(max_length=13, validators=[RegexValidator(r'^\d+$')], unique=True)
+    isbn = models.CharField(max_length=13, validators=[isbn_validator], unique=True)
     title = models.CharField(max_length=150)
-    publication_year = models.SmallIntegerField(validators=[MinValueValidator(1900), MaxValueValidator(date.today().year)])
+    publication_year = models.SmallIntegerField(
+        validators=[MinValueValidator(1900), validate_not_future_year])
     price = models.DecimalField(max_digits=8, decimal_places=2,
                                 validators=[MinValueValidator(0)])
-    stock = models.IntegerField()
+    stock = models.IntegerField(validators=[MinValueValidator(0)])
     threshold = models.IntegerField()
+    restock_amount = models.IntegerField(default=20, validators=[MinValueValidator(1)])
     is_active = models.BooleanField(default=True)
-    publisher = models.ForeignKey(Publisher, 
-                                  on_delete=models.PROTECT,
+    publisher = models.ForeignKey(Publisher, on_delete=models.PROTECT,
                                   related_name="books")
-    author = models.ForeignKey(Author,
-                               on_delete=models.PROTECT,
-                               related_name="books")
-    category = models.ForeignKey(Category,
-                                 on_delete=models.PROTECT,
+    authors = models.ManyToManyField(Author, through="BookAuthor", related_name="books")
+    category = models.ForeignKey(Category, on_delete=models.PROTECT,
                                  related_name="books")
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(stock__gte=0),
+                name="book_stock_non_negative",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(restock_amount__gte=1),
+                name="book_restock_amount_positive",
+            ),
+        ]

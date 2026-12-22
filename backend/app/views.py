@@ -82,11 +82,10 @@ class UserViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin,
 
 class BookViewSet(viewsets.ModelViewSet):
     queryset = Book.objects.select_related(
-        "author", "publisher", "category"
-    ).order_by("id")
+        "publisher", "category").prefetch_related("authors").order_by("id")
     serializer_class = BookSerializer
     filter_backends = [filters.SearchFilter]
-    search_fields = ["title", "isbn", "author__name", "category__name"]
+    search_fields = ["title", "isbn", "authors__name", "category__name"]
 
     def get_permissions(self):
         if self.action in ["list", "retrieve"]:
@@ -108,8 +107,7 @@ class CatalogViewSet(viewsets.ModelViewSet):
         except ProtectedError:
             return Response(
                 {"detail": "This item still has books."},
-                status=status.HTTP_409_CONFLICT,
-            )
+                status=status.HTTP_409_CONFLICT)
 
 class AuthorViewSet(CatalogViewSet):
     queryset = Author.objects.order_by("id")

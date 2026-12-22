@@ -78,6 +78,8 @@ class UserSerializer(serializers.ModelSerializer):
             user.save(update_fields=["password"])
         return user
 
+# --- Books ---
+
 class AuthorSerializer(serializers.ModelSerializer):
     class Meta:
         model = models.Author
@@ -86,7 +88,7 @@ class AuthorSerializer(serializers.ModelSerializer):
 class PublisherSerializer(serializers.ModelSerializer):
     class Meta:
         model = models.Publisher
-        fields = ["id", "name", "phone", "address"]
+        fields = ["id", "name", "phone", "shipping_address"]
 
 
 class CategorySerializer(serializers.ModelSerializer):
@@ -95,9 +97,24 @@ class CategorySerializer(serializers.ModelSerializer):
         fields = ["id", "name"]
 
 class BookSerializer(serializers.ModelSerializer):
-    author_detail = AuthorSerializer(source="author", read_only=True)
+    # Declared by hand: DRF makes M2M fields with a through model read-only
+    authors = serializers.PrimaryKeyRelatedField(many=True, queryset=models.Author.objects.all())
+    authors_detail = AuthorSerializer(source="authors", many=True, read_only=True)
 
     class Meta:
         model = models.Book
-        fields = ["id", "title", "publication_year", "price", "stock",
-                  "publisher", "category", "author", "author_detail"]
+        fields = ["id", "isbn", "threshold", "restock_amount", "is_active", "title", "publication_year",
+                  "price", "stock", "publisher", "category", "authors", "authors_detail"]
+
+    def create(self, validated_data):
+        authors = validated_data.pop("authors")
+        book = super().create(validated_data)
+        book.authors.set(authors)
+        return book
+
+    def update(self, instance, validated_data):
+        authors = validated_data.pop("authors", None)
+        book = super().update(instance, validated_data)
+        if authors is not None:
+            book.authors.set(authors)
+        return book
