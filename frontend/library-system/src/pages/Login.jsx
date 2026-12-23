@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
+import styles from './login.module.css'
 
 export default function Login() {
   const [searchParams] = useSearchParams()
@@ -43,10 +44,11 @@ export default function Login() {
   }
 
   return (
-    <form id="loginForm" onSubmit={handleSubmit}>
-      <div className="card">
-        <label htmlFor="email">Email:</label>
+    <form id="loginForm" className={styles.form} onSubmit={handleSubmit}>
+      <div className={styles.card}>
+        <label className={styles.label} htmlFor="email">Email:</label>
         <input
+          className={styles.input}
           type="text"
           id="email"
           name="email"
@@ -54,23 +56,32 @@ export default function Login() {
           value={email}
           onChange={(event) => setEmail(event.target.value)}
         />
-        {emailError && <small id="emailError">{emailError}</small>}
+        {emailError && (
+          <small className={styles.errorText} id="emailError">{emailError}</small>
+        )}
 
-        <label htmlFor="password">Password:</label>
+        <label className={styles.label} htmlFor="password">Password:</label>
         <input
+          className={styles.input}
           type="password"
           id="password"
           name="password"
           value={password}
           onChange={(event) => setPassword(event.target.value)}
         />
-        {passwordError && <small id="passwordError">{passwordError}</small>}
+        {passwordError && (
+          <small className={styles.errorText} id="passwordError">{passwordError}</small>
+        )}
 
-        {serverError && <p id="errorMessage">{serverError}</p>}
+        {serverError && (
+          <p className={styles.serverError} id="errorMessage">{serverError}</p>
+        )}
 
-        <button type="submit">Submit</button>
+        <button className={styles.button} type="submit">Submit</button>
 
-        <Link to="/register">Don&apos;t have an account? Click here to register</Link>
+        <Link className={styles.link} to="/register">
+          Don&apos;t have an account? Click here to register
+        </Link>
       </div>
     </form>
   )

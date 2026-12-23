@@ -1,0 +1,86 @@
+.form {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  font-family: sans-serif;
+  background-color: var(--bg-primary);
+  color: var(--text);
+}
+
+.card {
+  background-color: var(--bg-secondary);
+  padding: 16px;
+  border-radius: 15px;
+  width: 100%;
+  max-width: 340px;
+  box-sizing: border-box;
+}
+
+.label {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--text);
+}
+
+.input {
+  margin-bottom: 10px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 6px 8px;
+  background-color: var(--bg-primary);
+  color: var(--text);
+  border: 1px solid color-mix(in srgb, var(--text), transparent 75%);
+  border-radius: 4px;
+}
+
+.input::placeholder {
+  color: color-mix(in srgb, var(--text), transparent 45%);
+}
+
+.input:focus {
+  outline: 2px solid var(--highlight);
+  outline-offset: 1px;
+}
+
+.button {
+  display: block;
+  margin-bottom: 15px;
+  width: 100%;
+  box-sizing: border-box;
+  border: none;
+  border-radius: 7px;
+  background-color: var(--accent);
+  color: var(--bg-primary);
+  padding: 8px;
+  cursor: pointer;
+}
+
+.button:hover {
+  background-color: color-mix(in srgb, var(--accent), black 15%);
+}
+
+.link {
+  text-decoration: none;
+  display: block;
+  text-align: center;
+  margin-top: 5px;
+  color: var(--accent);
+}
+
+.link:hover {
+  text-decoration: underline;
+}
+
+.serverError {
+  color: var(--danger, #9E2A2B);
+  text-align: center;
+  margin: 10px 0 15px 0;
+  font-size: 14px;
+}
+
+.errorText {
+  display: block;
+  color: var(--danger, #9E2A2B);
+  font-size: 12px;
+  margin-bottom: 5px;
+}

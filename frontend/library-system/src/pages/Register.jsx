@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
+import styles from './login.module.css'
 
 export default function Register() {
   const [searchParams] = useSearchParams()
@@ -65,10 +66,11 @@ export default function Register() {
   }
 
   return (
-    <form id="regForm" onSubmit={handleSubmit}>
-      <div className="card">
-        <label htmlFor="username">Username:</label>
+    <form id="regForm" className={styles.form} onSubmit={handleSubmit}>
+      <div className={styles.card}>
+        <label className={styles.label} htmlFor="username">Username:</label>
         <input
+          className={styles.input}
           type="text"
           id="username"
           name="username"
@@ -76,10 +78,13 @@ export default function Register() {
           value={username}
           onChange={(event) => setUsername(event.target.value)}
         />
-        {usernameError && <small id="usernameError">{usernameError}</small>}
+        {usernameError && (
+          <small className={styles.errorText} id="usernameError">{usernameError}</small>
+        )}
 
-        <label htmlFor="email">Email:</label>
+        <label className={styles.label} htmlFor="email">Email:</label>
         <input
+          className={styles.input}
           type="text"
           id="email"
           name="email"
@@ -87,20 +92,26 @@ export default function Register() {
           value={email}
           onChange={(event) => setEmail(event.target.value)}
         />
-        {emailError && <small id="emailError">{emailError}</small>}
+        {emailError && (
+          <small className={styles.errorText} id="emailError">{emailError}</small>
+        )}
 
-        <label htmlFor="password">Password:</label>
+        <label className={styles.label} htmlFor="password">Password:</label>
         <input
+          className={styles.input}
           type="password"
           id="password"
           name="password"
           value={password}
           onChange={(event) => setPassword(event.target.value)}
         />
-        {passwordError && <small id="passwordError">{passwordError}</small>}
+        {passwordError && (
+          <small className={styles.errorText} id="passwordError">{passwordError}</small>
+        )}
 
-        <label htmlFor="confirmPassword">Confirm Password:</label>
+        <label className={styles.label} htmlFor="confirmPassword">Confirm Password:</label>
         <input
+          className={styles.input}
           type="password"
           id="confirmPassword"
           name="confirmPassword"
@@ -108,14 +119,20 @@ export default function Register() {
           onChange={(event) => setConfirmPassword(event.target.value)}
         />
         {confirmPasswordError && (
-          <small id="confirmPasswordError">{confirmPasswordError}</small>
+          <small className={styles.errorText} id="confirmPasswordError">
+            {confirmPasswordError}
+          </small>
         )}
 
-        {serverMessage && <p id="serverMessage">{serverMessage}</p>}
+        {serverMessage && (
+          <p className={styles.serverError} id="serverMessage">{serverMessage}</p>
+        )}
 
-        <button type="submit">Submit</button>
+        <button className={styles.button} type="submit">Submit</button>
 
-        <Link to="/">Already have an account? Log in here</Link>
+        <Link className={styles.link} to="/">
+          Already have an account? Log in here
+        </Link>
       </div>
     </form>
   )
