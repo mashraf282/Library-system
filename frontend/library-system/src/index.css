@@ -1,9 +1,9 @@
 :root {
-  --bg-primary: #F4F5F0;
-  --bg-secondary: #DDE3D5;
-  --text: #2B3028;
-  --accent: #2F5D50;
-  --highlight: #CC8B3C;
+  --bg-primary: #F9F6F0;
+  --bg-secondary: #EAE2D6;
+  --text: #2C221E;
+  --accent: #3B6E73;
+  --highlight: #6B7E68;
   --danger: #9E2A2B;
   color-scheme: light;
 }

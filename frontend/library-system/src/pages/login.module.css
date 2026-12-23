@@ -10,7 +10,7 @@
 .card {
   background-color: var(--bg-secondary);
   padding: 16px;
-  border-radius: 15px;
+  border-radius: 8px;
   width: 100%;
   max-width: 340px;
   box-sizing: border-box;
@@ -48,7 +48,7 @@
   width: 100%;
   box-sizing: border-box;
   border: none;
-  border-radius: 7px;
+  border-radius: 6px;
   background-color: var(--accent);
   color: var(--bg-primary);
   padding: 8px;
