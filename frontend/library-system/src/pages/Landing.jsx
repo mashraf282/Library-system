@@ -1,9 +1,13 @@
 import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import AuthButtons from '../components/AuthButtons'
+import UserButtons from '../components/UserButtons'
+import { useAuth } from '../AuthContext'
 import styles from './Landing.module.css'
 
 export default function Landing() {
+  const { token, clearToken } = useAuth()
+
   useEffect(() => {
     document.title = 'Bookstore'
   }, [])
@@ -14,7 +18,7 @@ export default function Landing() {
         <Link className={styles.brand} to="/">
           Bookstore
         </Link>
-        <AuthButtons />
+        {token ? <UserButtons onLogout={clearToken} /> : <AuthButtons />}
       </header>
 
       <main className={styles.hero}>

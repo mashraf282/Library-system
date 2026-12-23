@@ -1,35 +1,35 @@
 import { useEffect, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
+import { useAuth } from '../AuthContext'
 import styles from './Login.module.css'
 
 export default function Login() {
-  const [searchParams] = useSearchParams()
-  const serverError = searchParams.get('error')
+  const navigate = useNavigate()
+  const { saveToken } = useAuth()
 
-  const [email, setEmail] = useState('')
+  const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
-  const [emailError, setEmailError] = useState('')
+  const [usernameError, setUsernameError] = useState('')
   const [passwordError, setPasswordError] = useState('')
+  const [serverError, setServerError] = useState('')
 
   useEffect(() => {
     document.title = 'Bookstore - Login'
   }, [])
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault()
 
-    setEmailError('')
+    setUsernameError('')
     setPasswordError('')
+    setServerError('')
 
-    const emailValue = email.trim()
+    const usernameValue = username.trim()
     const passwordValue = password.trim()
     let hasError = false
 
-    if (emailValue === '') {
-      setEmailError('Email field cannot be empty.')
-      hasError = true
-    } else if (!emailValue.includes('@') || emailValue.at(-1) === '@') {
-      setEmailError('Please enter a valid email address.')
+    if (usernameValue === '') {
+      setUsernameError('Username field cannot be empty.')
       hasError = true
     }
 
@@ -41,23 +41,60 @@ export default function Login() {
     if (hasError) {
       return
     }
+
+    try {
+      const response = await fetch('http://127.0.0.1:8000/api/auth/login', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          username: usernameValue,
+          password: passwordValue,
+        }),
+      })
+
+      const data = await response.json().catch(() => ({}))
+
+      if (!response.ok) {
+        const [field, messages] = Object.entries(data)[0] || []
+        const firstMessage = Array.isArray(messages) ? messages[0] : messages
+
+        if (!firstMessage) {
+          setServerError('Login failed.')
+        } else  {
+          setServerError(firstMessage)
+        }
+        return
+    }
+
+      if (!data.token) {
+        setServerError('No token returned by the server.')
+        return
+      }
+
+      saveToken(data.token)
+      navigate('/')
+    } catch {
+      setServerError('Could not connect to the server.')
+    }
   }
 
   return (
     <form id="loginForm" className={styles.form} onSubmit={handleSubmit}>
       <div className={styles.card}>
-        <label className={styles.label} htmlFor="email">Email:</label>
+        <label className={styles.label} htmlFor="username">Username:</label>
         <input
           className={styles.input}
           type="text"
-          id="email"
-          name="email"
-          placeholder="test@gmail.com"
-          value={email}
-          onChange={(event) => setEmail(event.target.value)}
+          id="username"
+          name="username"
+          placeholder="Mohamed123"
+          value={username}
+          onChange={(event) => setUsername(event.target.value)}
         />
-        {emailError && (
-          <small className={styles.errorText} id="emailError">{emailError}</small>
+        {usernameError && (
+          <small className={styles.errorText} id="usernameError">{usernameError}</small>
         )}
 
         <label className={styles.label} htmlFor="password">Password:</label>
