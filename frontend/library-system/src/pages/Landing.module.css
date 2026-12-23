@@ -1,0 +1,157 @@
+.page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--bg-primary);
+  color: var(--text);
+}
+
+.navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 14px 32px;
+  background-color: var(--bg-primary);
+  border-bottom: 1px solid color-mix(in srgb, var(--text), transparent 85%);
+}
+
+.brand {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text);
+  text-decoration: none;
+  letter-spacing: 0.04em;
+}
+
+.hero {
+  max-width: 1120px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 72px 32px;
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 40px;
+  align-items: center;
+  flex: 1;
+}
+
+.title {
+  margin: 0 0 16px 0;
+  font-size: 46px;
+  line-height: 1.1;
+  font-family: Georgia, serif;
+  color: var(--text);
+}
+
+.subtitle {
+  margin: 0 0 28px 0;
+  font-size: 16px;
+  line-height: 1.6;
+  max-width: 460px;
+  color: color-mix(in srgb, var(--text), transparent 20%);
+}
+
+.heroActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.primaryBtn,
+.secondaryBtn {
+  display: inline-block;
+  padding: 10px 20px;
+  border-radius: 7px;
+  font-size: 14px;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.primaryBtn {
+  background-color: var(--accent);
+  color: var(--bg-primary);
+}
+
+.primaryBtn:hover {
+  background-color: color-mix(in srgb, var(--accent), black 15%);
+}
+
+.secondaryBtn {
+  background-color: var(--bg-secondary);
+  color: var(--text);
+  border: 1px solid color-mix(in srgb, var(--text), transparent 78%);
+}
+
+.secondaryBtn:hover {
+  background-color: color-mix(in srgb, var(--bg-secondary), black 8%);
+}
+
+.heroPanel {
+  background-color: var(--bg-secondary);
+  border-radius: 16px;
+  padding: 24px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+
+.heroTile {
+  background-color: var(--bg-primary);
+  border-radius: 10px;
+  padding: 20px 16px;
+  border: 1px solid color-mix(in srgb, var(--text), transparent 88%);
+}
+
+.heroTile:hover {
+  border-color: var(--highlight);
+}
+
+.heroTileTitle {
+  margin: 0 0 6px 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.heroTileText {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: color-mix(in srgb, var(--text), transparent 25%);
+}
+
+.banner {
+  padding: 18px 32px;
+  text-align: center;
+  font-size: 14px;
+  background-color: var(--accent);
+  color: var(--bg-primary);
+}
+
+.bannerLink {
+  margin-left: 8px;
+  color: var(--highlight);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.bannerLink:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 768px) {
+  .navbar {
+    padding: 14px 20px;
+  }
+
+  .hero {
+    grid-template-columns: 1fr;
+    padding: 40px 20px;
+  }
+
+  .title {
+    font-size: 36px;
+  }
+}

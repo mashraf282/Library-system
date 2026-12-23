@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import styles from './login.module.css'
+import styles from './Login.module.css'
 
 export default function Register() {
   const [searchParams] = useSearchParams()
@@ -17,7 +17,7 @@ export default function Register() {
   const [confirmPasswordError, setConfirmPasswordError] = useState('')
 
   useEffect(() => {
-    document.title = 'Registration Form'
+    document.title = 'Bookstore - Register'
   }, [])
 
   function handleSubmit(event) {
@@ -130,7 +130,7 @@ export default function Register() {
 
         <button className={styles.button} type="submit">Submit</button>
 
-        <Link className={styles.link} to="/">
+        <Link className={styles.link} to="/login">
           Already have an account? Log in here
         </Link>
       </div>
