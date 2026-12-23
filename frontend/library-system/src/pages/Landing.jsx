@@ -2,8 +2,11 @@ import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import AuthButtons from '../components/AuthButtons'
 import UserButtons from '../components/UserButtons'
+import SearchBar from '../components/SearchBar'
 import { useAuth } from '../AuthContext'
 import styles from './Landing.module.css'
+
+
 
 export default function Landing() {
   const { token, clearToken } = useAuth()
@@ -11,6 +14,10 @@ export default function Landing() {
   useEffect(() => {
     document.title = 'Bookstore'
   }, [])
+
+  function handleSearch(query) {
+    // TODO: Implement search functionality
+  }
 
   return (
     <div className={styles.page}>
@@ -29,12 +36,18 @@ export default function Landing() {
             track past purchases from one account.
           </p>
           <div className={styles.heroActions}>
-            <Link className={styles.primaryBtn} to="/register">
-              Create Account
-            </Link>
-            <Link className={styles.secondaryBtn} to="/login">
-              Log in
-            </Link>
+            {token ? (
+              <SearchBar onSearch={handleSearch} />
+            ) : (
+              <>
+                <Link className={styles.primaryBtn} to="/register">
+                  Create Account
+                </Link>
+                <Link className={styles.secondaryBtn} to="/login">
+                  Log in
+                </Link>
+              </>
+            )}
           </div>
         </div>
 
@@ -69,12 +82,14 @@ export default function Landing() {
         </div>
       </main>
 
-      <footer className={styles.banner}>
-        Sign in or create an account to start browsing.
-        <Link className={styles.bannerLink} to="/register">
-          Sign up
-        </Link>
-      </footer>
+      {!token && (
+        <footer className={styles.banner}>
+          Sign in or create an account to start browsing.
+          <Link className={styles.bannerLink} to="/register">
+            Sign up
+          </Link>
+        </footer>
+      )}
     </div>
   )
 }
