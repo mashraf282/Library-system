@@ -1,10 +1,9 @@
 import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
-import AuthButtons from '../components/AuthButtons'
-import UserButtons from '../components/UserButtons'
 import SearchBar from '../components/SearchBar'
 import { useAuth } from '../AuthContext'
 import styles from './Landing.module.css'
+import NavBar from '../components/NavBar'
 
 
 
@@ -15,18 +14,13 @@ export default function Landing() {
     document.title = 'Bookstore'
   }, [])
 
-  function handleSearch(query) {
+  function handleSearch() {
     // TODO: Implement search functionality
   }
 
   return (
     <div className={styles.page}>
-      <header className={styles.navbar}>
-        <Link className={styles.brand} to="/">
-          Bookstore
-        </Link>
-        {token ? <UserButtons onLogout={clearToken} /> : <AuthButtons />}
-      </header>
+      <NavBar />
 
       <main className={styles.hero}>
         <div>

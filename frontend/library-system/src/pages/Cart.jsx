@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { useAuth } from '../AuthContext'
-import UserButtons from '../components/UserButtons'
 import styles from './Cart.module.css'
+import NavBar from '../components/NavBar'
 
 function getErrorMessage(data, fallback) {
   const [field, messages] = Object.entries(data)[0] || []
@@ -153,12 +153,7 @@ export default function Cart() {
 
   return (
     <div className={styles.page}>
-      <nav className={styles.navbar}>
-        <Link className={styles.brand} to="/">
-          Bookstore
-        </Link>
-        <UserButtons />
-      </nav>
+      <NavBar />
 
       <main className={styles.container}>
         <h1 className={styles.title}>Shopping Cart</h1>

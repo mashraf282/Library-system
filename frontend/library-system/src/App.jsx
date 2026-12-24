@@ -4,6 +4,7 @@ import Register from './pages/Register'
 import Landing from './pages/Landing'
 import Cart from './pages/Cart'
 import ProtectedRoute from './ProtectedRoute'
+import Error from './pages/Error'
 import { AuthProvider } from './AuthContext'
 
 export default function App() {
@@ -22,6 +23,7 @@ export default function App() {
             </ProtectedRoute>
           }
         />  
+      <Route path="*" element={<Error/>} />
       </Routes>
     </BrowserRouter>
     </AuthProvider>
