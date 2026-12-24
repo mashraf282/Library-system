@@ -145,8 +145,16 @@ class BookOrder(models.Model):
     book = models.ForeignKey(Book, on_delete=models.PROTECT, related_name="book_orders")
     quantity = models.IntegerField(validators=[MinValueValidator(1)])
     unit_price = models.DecimalField(max_digits=8, decimal_places=2)
-    status = models.CharField(max_length=10, choices=Status.choices, default=Status.PENDING)
     order_date = models.DateField(default=timezone.localdate)
+    received_date = models.DateField(null=True, blank=True)
+    status = models.GeneratedField(
+        expression=models.Case(
+            models.When(received_date__isnull=True, then=models.Value(Status.PENDING)),
+            default=models.Value(Status.RECEIVED),
+        ),
+        output_field=models.CharField(max_length=10, choices=Status.choices),
+        db_persist=True,
+    )
 
     @property
     def line_total(self):
@@ -161,6 +169,7 @@ class BookOrder(models.Model):
                 condition=models.Q(unit_price__gte=0),
                 name="order_unit_price_gte_0"),
             models.CheckConstraint(
-                condition=models.Q(status__in=["pending", "received"]),
-                name="book_order_status_valid"),
+                condition=models.Q(received_date__isnull=True) |
+                          models.Q(received_date__gte=models.F("order_date")),
+                name="book_order_received_after_ordered"),
         ]

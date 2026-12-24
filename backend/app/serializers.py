@@ -91,6 +91,11 @@ class PublisherSerializer(serializers.ModelSerializer):
         model = models.Publisher
         fields = ["id", "name", "phone", "shipping_address"]
 
+class PublicPublisherSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = models.Publisher
+        fields = ["id", "name"]
+
 
 class CategorySerializer(serializers.ModelSerializer):
     class Meta:
@@ -119,6 +124,11 @@ class BookSerializer(serializers.ModelSerializer):
         if authors is not None:
             book.authors.set(authors)
         return book
+
+class PublicBookSerializer(BookSerializer):
+    class Meta(BookSerializer.Meta):
+        fields = ["id", "isbn", "is_active", "title", "publication_year", "price", "stock",
+                  "publisher", "category", "authors", "authors_detail"]
 
 # --- User Experience ---
 
@@ -203,14 +213,15 @@ class BookOrderSerializer(serializers.ModelSerializer):
     
     class Meta:
         model = models.BookOrder
-        fields = ["id", "book", "isbn", "quantity", "unit_price", "line_total", "status", "order_date"]
-        read_only_fields = ["unit_price", "status", "order_date"]
+        fields = ["id", "book", "isbn", "quantity", "unit_price", "line_total", "status",
+                  "order_date", "received_date"]
+        read_only_fields = ["unit_price", "status", "order_date", "received_date"]
 
     def create(self, validated_data):
         validated_data["unit_price"] = validated_data["book"].price
         return super().create(validated_data)
 
     def update(self, instance, validated_data):
-        if instance.status == models.BookOrder.Status.RECEIVED:
+        if instance.received_date is not None:
             raise serializers.ValidationError("A received order can't be changed.")
         return super().update(instance, validated_data)

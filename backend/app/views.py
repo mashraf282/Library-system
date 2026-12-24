@@ -14,6 +14,8 @@ from .serializers import *
 from .permissions import IsAdminOrSelf
 from rest_framework.exceptions import ValidationError
 from django.shortcuts import get_object_or_404
+from django.utils import timezone
+from django_filters.rest_framework import DjangoFilterBackend, FilterSet, DateFilter, ChoiceFilter
 
 # --- Auth ---
 
@@ -87,8 +89,9 @@ class BookViewSet(viewsets.ModelViewSet):
     queryset = Book.objects.select_related(
         "publisher", "category").prefetch_related("authors").order_by("id")
     serializer_class = BookSerializer
-    filter_backends = [filters.SearchFilter]
-    search_fields = ["title", "isbn", "authors__name", "category__name"]
+    filter_backends = [DjangoFilterBackend, filters.SearchFilter]
+    filterset_fields = ["category", "publisher", "authors", "is_active"]
+    search_fields = ["title", "isbn", "authors__name", "category__name", "publisher__name"]
 
     def get_permissions(self):
         if self.action in ["list", "retrieve"]:
@@ -100,6 +103,11 @@ class BookViewSet(viewsets.ModelViewSet):
         if self.request.user.is_staff:
             return qs
         return qs.filter(is_active=True)
+
+    def get_serializer_class(self):
+        if self.request.user.is_staff:
+            return BookSerializer
+        return PublicBookSerializer
 
     def perform_destroy(self, instance):
         instance.is_active = False
@@ -134,8 +142,10 @@ class PublisherViewSet(CatalogViewSet):
     queryset = Publisher.objects.order_by("id")
     serializer_class = PublisherSerializer
 
-    def get_permissions(self):
-        return [IsAdminUser()] 
+    def get_serializer_class(self):
+        if self.request.user.is_staff:
+            return PublisherSerializer
+        return PublicPublisherSerializer
 
 # --- User Experience ---
 
@@ -148,6 +158,7 @@ class CartView(APIView):
 
 class CartItemViewSet(mixins.CreateModelMixin, mixins.UpdateModelMixin,
                       mixins.DestroyModelMixin, viewsets.GenericViewSet):
+    queryset = CartItem.objects.none()  # for the API docs only; get_queryset() is used at runtime
     serializer_class = CartItemSerializer
     http_method_names = ["post", "patch", "delete"]
     lookup_field = "book__isbn"
@@ -159,9 +170,21 @@ class CartItemViewSet(mixins.CreateModelMixin, mixins.UpdateModelMixin,
     def perform_create(self, serializer):
         serializer.save(user=self.request.user)
 
+class UserOrderFilter(FilterSet):
+    start = DateFilter(field_name="order_date", lookup_expr="date__gte")
+    end = DateFilter(field_name="order_date", lookup_expr="date__lte")
+
+    class Meta:
+        model = UserOrder
+        fields = ["user"]
+
 class UserOrderViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin,
                        mixins.CreateModelMixin, viewsets.GenericViewSet):
+    queryset = UserOrder.objects.none()  # for the API docs only; get_queryset() is used at runtime
     serializer_class = UserOrderSerializer
+    filter_backends = [DjangoFilterBackend, filters.SearchFilter]
+    filterset_class = UserOrderFilter
+    search_fields = ["=id", "user__username", "items__book__isbn", "items__book__title"]
 
     def get_queryset(self):
         qs = UserOrder.objects.prefetch_related("items__book").order_by("-order_date")
@@ -206,24 +229,35 @@ class UserOrderViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin,
 
         return Response(UserOrderSerializer(order).data, status=status.HTTP_201_CREATED)
 
+class BookOrderFilter(FilterSet):
+    status = ChoiceFilter(choices=BookOrder.Status.choices)
+    start = DateFilter(field_name="order_date", lookup_expr="gte")
+    end = DateFilter(field_name="order_date", lookup_expr="lte")
+
+    class Meta:
+        model = BookOrder
+        fields = ["book__isbn"]
+
 class BookOrderViewSet(viewsets.ModelViewSet):
     queryset = BookOrder.objects.select_related("book").order_by("-order_date", "-id")
     serializer_class = BookOrderSerializer
     permission_classes = [IsAdminUser]
     http_method_names = ["get", "post", "patch", "head", "options"]
-    filter_backends = [filters.SearchFilter]
+    filter_backends = [DjangoFilterBackend, filters.SearchFilter]
+    filterset_class = BookOrderFilter
     search_fields = ["book__isbn", "book__title", "=id"]
 
     @action(detail=True, methods=["post"])
     def receive(self, request, pk=None):
         with transaction.atomic():
             order = get_object_or_404(BookOrder.objects.select_for_update(), pk=pk)
-            if order.status == BookOrder.Status.RECEIVED:
+            if order.received_date is not None:
                 return Response({"detail": "Already received."},
                                 status=status.HTTP_409_CONFLICT)
-            order.status = BookOrder.Status.RECEIVED
-            order.save(update_fields=["status"])
+            order.received_date = timezone.localdate()
+            order.save(update_fields=["received_date"])
             Book.objects.filter(pk=order.book_id).update(
                 stock=F("stock") + order.quantity)
+        order.refresh_from_db(fields=["status"])
         return Response(self.get_serializer(order).data)
 
