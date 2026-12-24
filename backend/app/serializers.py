@@ -225,3 +225,37 @@ class BookOrderSerializer(serializers.ModelSerializer):
         if instance.received_date is not None:
             raise serializers.ValidationError("A received order can't be changed.")
         return super().update(instance, validated_data)
+
+# --- Reports ---
+
+class SalesReportQuerySerializer(serializers.Serializer):
+    start = serializers.DateField()
+    end = serializers.DateField()
+
+    def validate(self, attrs):
+        if attrs["start"] > attrs["end"]:
+            raise serializers.ValidationError({"end": "Must be on or after start."})
+        return attrs
+
+class SalesReportSerializer(serializers.Serializer):
+    start = serializers.DateField()
+    end = serializers.DateField()
+    books_sold = serializers.IntegerField()
+    total_price = serializers.DecimalField(max_digits=12, decimal_places=2)
+
+class TopCustomerSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    username = serializers.CharField()
+    first_name = serializers.CharField()
+    last_name = serializers.CharField()
+    order_count = serializers.IntegerField()
+    total_spent = serializers.DecimalField(max_digits=12, decimal_places=2)
+
+class TopBooksQuerySerializer(serializers.Serializer):
+    category = serializers.PrimaryKeyRelatedField(queryset=models.Category.objects.all())
+
+class TopBookSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    isbn = serializers.CharField()
+    title = serializers.CharField()
+    copies_sold = serializers.IntegerField()

@@ -11,6 +11,7 @@ router.register("categories", CategoryViewSet)
 router.register("cart/items", CartItemViewSet, basename="cart-item")
 router.register("user_orders", UserOrderViewSet, basename="user-order")
 router.register("book_orders", BookOrderViewSet, basename="book-order")
+router.register("reports", ReportViewSet, basename="report")
 
 urlpatterns = [
     path("auth/signup", SignupView.as_view()),

@@ -158,9 +158,10 @@ Restock orders placed with publishers. Most are created by the `book_reorder_aft
 
 | Method | Endpoint                            | Access | Notes                                                        |
 | ------ | ----------------------------------- | ------ | ------------------------------------------------------------ |
-| GET    | `/reports/sales?start=&end=`        | admin  | Total books sold and total price in the date range           |
-| GET    | `/reports/top-customers`            | admin  | Top 5 customers by total purchase amount, last 3 months      |
-| GET    | `/reports/top-books?category=`      | admin  | Top 3 books by copies sold in the category                   |
-| GET    | `/reports/books/{isbn}/order-count` | admin  | Number of replenishment orders placed for the book           |
+| GET    | `/reports/sales?start=&end=`        | admin  | `start` and `end` are required dates (`YYYY-MM-DD`, both inclusive). Returns `books_sold` and `total_price`, using each book's price at the time of sale |
+| GET    | `/reports/top-customers`            | admin  | Top 5 customers by total spent over the last 90 days. Each has `id`, `username`, `first_name`, `last_name`, `order_count` and `total_spent` |
+| GET    | `/reports/top-books?category=`      | admin  | `category` is a required category id. Top 3 books by copies sold in that category, all time, including deleted books. Each has `id`, `isbn`, `title` and `copies_sold` |
+
+The number of times a book has been ordered from publishers is the `count` in `GET /book_orders?book__isbn=`.
 
 Pending publisher orders are listed with `GET /book_orders?status=pending`.

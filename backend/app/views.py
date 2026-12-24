@@ -7,7 +7,8 @@ from rest_framework.decorators import action
 from rest_framework import status, mixins, viewsets, filters, serializers
 from django.contrib.auth.models import update_last_login
 from drf_spectacular.utils import extend_schema, inline_serializer
-from django.db.models import ProtectedError, F, Sum
+from django.db.models import ProtectedError, F, Sum, Count
+from datetime import timedelta
 
 from .models import *
 from .serializers import *
@@ -262,4 +263,56 @@ class BookOrderViewSet(viewsets.ModelViewSet):
                 stock=F("stock") + order.quantity)
         order.refresh_from_db(fields=["status"])
         return Response(self.get_serializer(order).data)
+
+# --- Reports ---
+
+class ReportViewSet(viewsets.ViewSet):
+    permission_classes = [IsAdminUser]
+
+    @extend_schema(parameters=[SalesReportQuerySerializer], responses=SalesReportSerializer)
+    @action(detail=False, methods=["get"])
+    def sales(self, request):
+        query = SalesReportQuerySerializer(data=request.query_params)
+        query.is_valid(raise_exception=True)
+        start, end = query.validated_data["start"], query.validated_data["end"]
+        totals = UserOrderItem.objects.filter(
+            order__order_date__date__gte=start,
+            order__order_date__date__lte=end,
+        ).aggregate(
+            books_sold=Sum("quantity"),
+            total_price=Sum(F("quantity") * F("unit_price")),
+        )
+        return Response(SalesReportSerializer({
+            "start": start,
+            "end": end,
+            "books_sold": totals["books_sold"] or 0,
+            "total_price": totals["total_price"] or 0,
+        }).data)
+
+    @extend_schema(responses=TopCustomerSerializer(many=True))
+    @action(detail=False, methods=["get"], url_path="top-customers")
+    def top_customers(self, request):
+        cutoff = timezone.now() - timedelta(days=90)
+        customers = (
+            User.objects.filter(orders__order_date__gte=cutoff)
+            .annotate(
+                order_count=Count("orders", distinct=True),
+                total_spent=Sum(F("orders__items__quantity") * F("orders__items__unit_price")),
+            )
+            .order_by("-total_spent", "id")[:5]
+        )
+        return Response(TopCustomerSerializer(customers, many=True).data)
+
+    @extend_schema(parameters=[TopBooksQuerySerializer], responses=TopBookSerializer(many=True))
+    @action(detail=False, methods=["get"], url_path="top-books")
+    def top_books(self, request):
+        query = TopBooksQuerySerializer(data=request.query_params)
+        query.is_valid(raise_exception=True)
+        books = (
+            Book.objects.filter(category=query.validated_data["category"])
+            .annotate(copies_sold=Sum("userorderitem__quantity"))
+            .filter(copies_sold__gt=0)
+            .order_by("-copies_sold", "title")[:3]
+        )
+        return Response(TopBookSerializer(books, many=True).data)
 
