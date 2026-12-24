@@ -231,8 +231,10 @@ class UserOrderViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin,
 
 class BookOrderFilter(FilterSet):
     status = ChoiceFilter(choices=BookOrder.Status.choices)
-    start = DateFilter(field_name="order_date", lookup_expr="gte")
-    end = DateFilter(field_name="order_date", lookup_expr="lte")
+    ordered_start = DateFilter(field_name="order_date", lookup_expr="gte")
+    ordered_end = DateFilter(field_name="order_date", lookup_expr="lte")
+    received_start = DateFilter(field_name="received_date", lookup_expr="gte")
+    received_end = DateFilter(field_name="received_date", lookup_expr="lte")
 
     class Meta:
         model = BookOrder

@@ -148,7 +148,7 @@ Restock orders placed with publishers. Most are created by the `book_reorder_aft
 
 | Method | Endpoint                    | Access | Notes |
 | ------ | --------------------------- | ------ | ----- |
-| GET    | `/book_orders`              | admin  | Newest first. Searchable by ISBN, title and order id. Filters: `status` (`pending` or `received`), `book__isbn`, `start` and `end` (dates, `YYYY-MM-DD`, both inclusive) |
+| GET    | `/book_orders`              | admin  | Newest first. Searchable by ISBN, title and order id. Filters: `status` (`pending` or `received`), `book__isbn`, `ordered_start` and `ordered_end`, `received_start` and `received_end` (dates, `YYYY-MM-DD`, both inclusive) |
 | GET    | `/book_orders/{id}`         | admin  |       |
 | POST   | `/book_orders`              | admin  | Takes `book` (id) and `quantity`. `unit_price` is copied from the book |
 | PATCH  | `/book_orders/{id}`         | admin  | Pending orders only. Received orders give 400 |
