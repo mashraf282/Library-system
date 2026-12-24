@@ -77,8 +77,8 @@ class Book(models.Model):
     price = models.DecimalField(max_digits=8, decimal_places=2,
                                 validators=[MinValueValidator(0)])
     stock = models.IntegerField(validators=[MinValueValidator(0)])
-    threshold = models.IntegerField()
-    restock_amount = models.IntegerField(default=20, validators=[MinValueValidator(1)])
+    restock_threshold = models.PositiveIntegerField(default=5)
+    restock_amount = models.PositiveIntegerField(default=20)
     is_active = models.BooleanField(default=True)
     publisher = models.ForeignKey(Publisher, on_delete=models.PROTECT,
                                   related_name="books")

@@ -13,6 +13,7 @@ from .models import *
 from .serializers import *
 from .permissions import IsAdminOrSelf
 from rest_framework.exceptions import ValidationError
+from .services import decrease_stock
 
 # --- Auth ---
 
@@ -147,7 +148,7 @@ class CartItemViewSet(mixins.CreateModelMixin, mixins.UpdateModelMixin,
 
     def perform_create(self, serializer):
         serializer.save(user=self.request.user)
-        
+
 class UserOrderViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin,
                        mixins.CreateModelMixin, viewsets.GenericViewSet):
     serializer_class = UserOrderSerializer
@@ -157,7 +158,7 @@ class UserOrderViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin,
         if self.request.user.is_staff:
             return qs
         return qs.filter(user=self.request.user)
-    
+
     @extend_schema(request=CheckoutSerializer, responses={201: UserOrderSerializer})
     def create(self, request, *args, **kwargs):
         CheckoutSerializer(data=request.data).is_valid(raise_exception=True)
@@ -184,8 +185,11 @@ class UserOrderViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin,
                     for item in cart
                 ])
                 for item in cart:
-                    Book.objects.filter(pk=item.book_id).update(
-                        stock=F("stock") - item.quantity)
+                    try:
+                        decrease_stock(item.book_id, item.quantity)
+                    except ValueError:
+                        raise ValidationError({"detail": "Not enough stock to complete the order.",
+                                           "isbns": [item.book.isbn]})
                 CartItem.objects.filter(user=request.user).delete()
 
         except (IntegrityError, OperationalError) as e:
