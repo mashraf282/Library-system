@@ -6,6 +6,7 @@ import Cart from './pages/Cart'
 import ProtectedRoute from './ProtectedRoute'
 import Error from './pages/Error'
 import Profile from './pages/Profile'
+import OrderHistory from './pages/OrderHistory'
 import { AuthProvider } from './AuthContext'
 
 export default function App() {
@@ -29,6 +30,14 @@ export default function App() {
           element={
             <ProtectedRoute>
               <Profile />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/orders"
+          element={
+            <ProtectedRoute>
+              <OrderHistory />
             </ProtectedRoute>
           }
         />
