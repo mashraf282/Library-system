@@ -2,6 +2,8 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import Login from './pages/Login'
 import Register from './pages/Register'
 import Landing from './pages/Landing'
+import Cart from './pages/Cart'
+import ProtectedRoute from './ProtectedRoute'
 import { AuthProvider } from './AuthContext'
 
 export default function App() {
@@ -12,6 +14,14 @@ export default function App() {
         <Route path="/" element={<Landing />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
+        <Route
+          path="/cart"
+          element={
+            <ProtectedRoute>
+              <Cart />
+            </ProtectedRoute>
+          }
+        />  
       </Routes>
     </BrowserRouter>
     </AuthProvider>
