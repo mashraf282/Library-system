@@ -1,4 +1,4 @@
-from django.db import IntegrityError, OperationalError, transaction
+from django.db import IntegrityError, transaction
 from rest_framework.authtoken.models import Token
 from rest_framework.permissions import AllowAny, IsAdminUser, IsAuthenticated, IsAuthenticatedOrReadOnly
 from rest_framework.response import Response
@@ -13,7 +13,7 @@ from .models import *
 from .serializers import *
 from .permissions import IsAdminOrSelf
 from rest_framework.exceptions import ValidationError
-from .services import decrease_stock
+from django.shortcuts import get_object_or_404
 
 # --- Auth ---
 
@@ -185,15 +185,12 @@ class UserOrderViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin,
                     for item in cart
                 ])
                 for item in cart:
-                    try:
-                        decrease_stock(item.book_id, item.quantity)
-                    except ValueError:
-                        raise ValidationError({"detail": "Not enough stock to complete the order.",
-                                           "isbns": [item.book.isbn]})
+                    Book.objects.filter(pk=item.book_id).update(
+                        stock=F("stock") - item.quantity)
                 CartItem.objects.filter(user=request.user).delete()
 
-        except (IntegrityError, OperationalError) as e:
-            if e.args[0] in (1644, 3819):   # trigger SIGNAL / CHECK constraint
+        except IntegrityError as e:
+            if e.args[0] == 3819:
                 raise ValidationError({"detail": "Not enough stock to complete the order."})
             raise
 
@@ -210,11 +207,11 @@ class BookOrderViewSet(viewsets.ModelViewSet):
     @action(detail=True, methods=["post"])
     def receive(self, request, pk=None):
         with transaction.atomic():
-            order = BookOrder.objects.select_for_update().get(pk=pk)
-            if order.status == "received":
+            order = get_object_or_404(BookOrder.objects.select_for_update(), pk=pk)
+            if order.status == BookOrder.Status.RECEIVED:
                 return Response({"detail": "Already received."},
                                 status=status.HTTP_409_CONFLICT)
-            order.status = "received"
+            order.status = BookOrder.Status.RECEIVED
             order.save(update_fields=["status"])
             Book.objects.filter(pk=order.book_id).update(
                 stock=F("stock") + order.quantity)

@@ -104,7 +104,7 @@ class BookSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = models.Book
-        fields = ["id", "isbn", "threshold", "restock_amount", "is_active", "title", "publication_year",
+        fields = ["id", "isbn", "restock_threshold", "restock_amount", "is_active", "title", "publication_year",
                   "price", "stock", "publisher", "category", "authors", "authors_detail"]
 
     def create(self, validated_data):
@@ -204,4 +204,13 @@ class BookOrderSerializer(serializers.ModelSerializer):
     class Meta:
         model = models.BookOrder
         fields = ["id", "book", "isbn", "quantity", "unit_price", "line_total", "status", "order_date"]
-        read_only_fields = ["unit_price", "status"]
+        read_only_fields = ["unit_price", "status", "order_date"]
+
+    def create(self, validated_data):
+        validated_data["unit_price"] = validated_data["book"].price
+        return super().create(validated_data)
+
+    def update(self, instance, validated_data):
+        if instance.status == models.BookOrder.Status.RECEIVED:
+            raise serializers.ValidationError("A received order can't be changed.")
+        return super().update(instance, validated_data)

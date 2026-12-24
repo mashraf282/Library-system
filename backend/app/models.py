@@ -2,9 +2,7 @@ from django.db import models
 from django.contrib.auth.models import AbstractUser
 from django.core.validators import RegexValidator, MinValueValidator
 from django.core.exceptions import ValidationError
-from django.forms.formsets import IntegerField
 from django.utils import timezone
-from rest_framework.serializers import BooleanField
 
 phone_validator = RegexValidator(r"^\+?\d{7,15}$", "Enter a valid phone number.")
 isbn_validator = RegexValidator(r"^\d+$", "Enter a valid ISBN number.")
@@ -78,7 +76,7 @@ class Book(models.Model):
                                 validators=[MinValueValidator(0)])
     stock = models.IntegerField(validators=[MinValueValidator(0)])
     restock_threshold = models.PositiveIntegerField(default=5)
-    restock_amount = models.PositiveIntegerField(default=20)
+    restock_amount = models.PositiveIntegerField(default=20, validators=[MinValueValidator(1)])
     is_active = models.BooleanField(default=True)
     publisher = models.ForeignKey(Publisher, on_delete=models.PROTECT,
                                   related_name="books")
@@ -140,11 +138,15 @@ class UserOrderItem(models.Model):
         ]
 
 class BookOrder(models.Model):
-    book = models.ForeignKey(Book, on_delete=models.PROTECT, related_name="book")
+    class Status(models.TextChoices):
+        PENDING = "pending", "Pending"
+        RECEIVED = "received", "Received"
+
+    book = models.ForeignKey(Book, on_delete=models.PROTECT, related_name="book_orders")
     quantity = models.IntegerField(validators=[MinValueValidator(1)])
     unit_price = models.DecimalField(max_digits=8, decimal_places=2)
-    status = models.BooleanField(default=True)
-    order_date = models.DateField(default=timezone.localdate())
+    status = models.CharField(max_length=10, choices=Status.choices, default=Status.PENDING)
+    order_date = models.DateField(default=timezone.localdate)
 
     @property
     def line_total(self):
@@ -158,4 +160,7 @@ class BookOrder(models.Model):
             models.CheckConstraint(
                 condition=models.Q(unit_price__gte=0),
                 name="order_unit_price_gte_0"),
+            models.CheckConstraint(
+                condition=models.Q(status__in=["pending", "received"]),
+                name="book_order_status_valid"),
         ]
