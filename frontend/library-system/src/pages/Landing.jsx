@@ -36,18 +36,7 @@ export default function Landing() {
             track past purchases from one account.
           </p>
           <div className={styles.heroActions}>
-            {token ? (
               <SearchBar onSearch={handleSearch} />
-            ) : (
-              <>
-                <Link className={styles.primaryBtn} to="/register">
-                  Create Account
-                </Link>
-                <Link className={styles.secondaryBtn} to="/login">
-                  Log in
-                </Link>
-              </>
-            )}
           </div>
         </div>
 
