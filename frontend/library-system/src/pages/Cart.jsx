@@ -70,15 +70,15 @@ export default function Cart() {
 
   async function handleUpdateQuantity(item, newQuantity) {
     if (newQuantity < 1) {
-      handleRemove(item.id)
+      handleRemove(item.isbn)
       return
     }
 
     setError('')
-    setBusyId(item.id)
+    setBusyId(item.isbn)
 
     try {
-      const response = await fetch(`http://127.0.0.1:8000/api/cart/items/${item.id}`, {
+      const response = await fetch(`http://127.0.0.1:8000/api/cart/items/${encodeURIComponent(item.isbn)}`, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
@@ -103,7 +103,7 @@ export default function Cart() {
 
       setItems((prev) =>
         prev.map((entry) =>
-          entry.id === item.id ? { ...entry, quantity: newQuantity } : entry
+          entry.isbn === item.isbn ? { ...entry, quantity: newQuantity, line_total: (Number(entry.unit_price) * newQuantity).toFixed(2) } : entry
         )
       )
 
@@ -114,12 +114,12 @@ export default function Cart() {
     }
   }
 
-  async function handleRemove(itemId) {
+  async function handleRemove(isbn) {
     setError('')
-    setBusyId(itemId)
+    setBusyId(isbn)
 
     try {
-      const response = await fetch(`http://127.0.0.1:8000/api/cart/items/${itemId}`, {
+      const response = await fetch(`http://127.0.0.1:8000/api/cart/items/${encodeURIComponent(isbn)}`, {
         method: 'DELETE',
         headers: {
           Authorization: `Token ${token}`,
@@ -138,7 +138,7 @@ export default function Cart() {
         return
       }
 
-      setItems((prev) => prev.filter((entry) => entry.id !== itemId))
+      setItems((prev) => prev.filter((entry) => entry.isbn !== isbn))
     } catch {
       setError('Could not connect to the server.')
     } finally {
@@ -147,7 +147,7 @@ export default function Cart() {
   }
 
   const total = items.reduce(
-    (sum, item) => sum + Number(item.price) * item.quantity,
+    (sum, item) => sum + Number(item.unit_price) * item.quantity,
     0
   )
 
@@ -174,12 +174,12 @@ export default function Cart() {
         {!loading && items.length > 0 && (
           <ul className={styles.list}>
             {items.map((item) => {
-              const unitPrice = Number(item.price)
+              const unitPrice = Number(item.unit_price)
               const itemTotal = unitPrice * item.quantity
-              const isBusy = busyId === item.id
+              const isBusy = busyId === item.isbn
 
               return (
-                <li key={item.id} className={styles.item}>
+                <li                 key={item.isbn} className={styles.item}>
                   <div className={styles.itemInfo}>
                     <h2 className={styles.itemTitle}>{item.title}</h2>
                     <p className={styles.itemPrice}>
@@ -215,7 +215,7 @@ export default function Cart() {
                     type="button"
                     className={styles.removeBtn}
                     disabled={isBusy}
-                    onClick={() => handleRemove(item.id)}
+                    onClick={() => handleRemove(item.isbn)}
                   >
                     Remove
                   </button>

@@ -119,7 +119,7 @@ export default function Checkout() {
   }
 
   const cartTotal = cartItems.reduce(
-    (sum, item) => sum + (Number(item.price) || 0) * (Number(item.quantity) || 0),
+    (sum, item) => sum + (Number(item.unit_price ?? item.price) || 0) * (Number(item.quantity) || 0),
     0
   )
 
@@ -354,11 +354,11 @@ export default function Checkout() {
 
               <ul className={styles.summaryList}>
                 {cartItems.map((item) => {
-                  const unitPrice = Number(item.price) || 0
+                  const unitPrice = Number(item.unit_price ?? item.price) || 0
                   const qty = Number(item.quantity) || 0
 
                   return (
-                    <li key={item.id} className={styles.summaryItem}>
+                    <li key={item.isbn} className={styles.summaryItem}>
                       <div className={styles.summaryInfo}>
                         <span className={styles.bookTitle}>{item.title}</span>
                         <span className={styles.summaryMeta}>

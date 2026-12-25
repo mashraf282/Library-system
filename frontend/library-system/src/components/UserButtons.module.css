@@ -1,7 +1,13 @@
 .group {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 10px;
+}
+
+.roleError {
+  color: var(--danger);
+  font-size: 11px;
 }
 
 .button {

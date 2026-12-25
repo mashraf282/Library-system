@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import SearchBar from '../components/SearchBar'
 import { useAuth } from '../AuthContext'
 import styles from './Landing.module.css'
@@ -8,14 +8,17 @@ import NavBar from '../components/NavBar'
 
 
 export default function Landing() {
-  const { token, clearToken } = useAuth()
+  const navigate = useNavigate()
+  const { token } = useAuth()
 
   useEffect(() => {
     document.title = 'Bookstore'
   }, [])
 
-  function handleSearch() {
-    // TODO: Implement search functionality
+  function handleSearch(query) {
+    const params = new URLSearchParams()
+    if (query) params.set('q', query)
+    navigate(`/search${params.size ? `?${params}` : ''}`)
   }
 
   return (
