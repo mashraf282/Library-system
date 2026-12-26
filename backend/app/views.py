@@ -77,6 +77,9 @@ class UserViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin,
         return [IsAuthenticated(), IsAdminOrSelf()]
 
     def perform_destroy(self, instance):
+        if instance.is_staff and not User.objects.filter(
+                is_staff=True, is_active=True).exclude(pk=instance.pk).exists():
+            raise ValidationError({"detail": "Can't delete the last admin account."})
         instance.is_active = False
         instance.save(update_fields=["is_active"])
 
@@ -188,7 +191,7 @@ class UserOrderViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin,
     search_fields = ["=id", "user__username", "items__book__isbn", "items__book__title"]
 
     def get_queryset(self):
-        qs = UserOrder.objects.prefetch_related("items__book").order_by("-order_date")
+        qs = UserOrder.objects.select_related("user").prefetch_related("items__book").order_by("-order_date")
         if self.request.user.is_staff:
             return qs
         return qs.filter(user=self.request.user)

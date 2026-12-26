@@ -106,11 +106,14 @@ class BookSerializer(serializers.ModelSerializer):
     # Declared by hand: DRF makes M2M fields with a through model read-only
     authors = serializers.PrimaryKeyRelatedField(many=True, queryset=models.Author.objects.all())
     authors_detail = AuthorSerializer(source="authors", many=True, read_only=True)
+    category_name = serializers.CharField(source="category.name", read_only=True)
+    publisher_name = serializers.CharField(source="publisher.name", read_only=True)
 
     class Meta:
         model = models.Book
         fields = ["id", "isbn", "restock_threshold", "restock_amount", "is_active", "title", "publication_year",
-                  "price", "stock", "publisher", "category", "authors", "authors_detail"]
+                  "price", "stock", "publisher", "publisher_name", "category", "category_name",
+                  "authors", "authors_detail"]
 
     def create(self, validated_data):
         authors = validated_data.pop("authors")
@@ -128,7 +131,8 @@ class BookSerializer(serializers.ModelSerializer):
 class PublicBookSerializer(BookSerializer):
     class Meta(BookSerializer.Meta):
         fields = ["id", "isbn", "is_active", "title", "publication_year", "price", "stock",
-                  "publisher", "category", "authors", "authors_detail"]
+                  "publisher", "publisher_name", "category", "category_name",
+                  "authors", "authors_detail"]
 
 # --- User Experience ---
 
@@ -139,11 +143,12 @@ class CartItemSerializer(serializers.ModelSerializer):
     title = serializers.CharField(source="book.title", read_only=True)
     unit_price = serializers.DecimalField(source="book.price", max_digits=8,
                                           decimal_places=2, read_only=True)
+    stock = serializers.IntegerField(source="book.stock", read_only=True)
     line_total = serializers.DecimalField(max_digits=10, decimal_places=2, read_only=True)
 
     class Meta:
         model = models.CartItem
-        fields = ["isbn", "title", "unit_price", "quantity", "line_total"]
+        fields = ["isbn", "title", "unit_price", "stock", "quantity", "line_total"]
 
     def create(self, validated_data):
         item, created = models.CartItem.objects.get_or_create(
@@ -199,21 +204,24 @@ class UserOrderItemSerializer(serializers.ModelSerializer):
         fields = ["isbn", "title", "quantity", "unit_price", "line_total"]
 
 class UserOrderSerializer(serializers.ModelSerializer):
+    username = serializers.CharField(source="user.username", read_only=True)
     items = UserOrderItemSerializer(many=True, read_only=True)
     total = serializers.DecimalField(max_digits=10, decimal_places=2, read_only=True)
 
     class Meta:
         model = models.UserOrder
-        fields = ["id", "order_date", "total", "items"]
+        fields = ["id", "user", "username", "order_date", "total", "items"]
+        read_only_fields = ["user"]
 
 class BookOrderSerializer(serializers.ModelSerializer):
     isbn = serializers.CharField(source="book.isbn", read_only=True)
+    title = serializers.CharField(source="book.title", read_only=True)
     line_total = serializers.DecimalField(
         max_digits=12, decimal_places=2, read_only=True)
     
     class Meta:
         model = models.BookOrder
-        fields = ["id", "book", "isbn", "quantity", "unit_price", "line_total", "status",
+        fields = ["id", "book", "isbn", "title", "quantity", "unit_price", "line_total", "status",
                   "order_date", "received_date"]
         read_only_fields = ["unit_price", "status", "order_date", "received_date"]
 

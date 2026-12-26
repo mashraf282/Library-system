@@ -64,7 +64,7 @@ All paths are under `/api/`, with no trailing slash. The Access column lists who
 - user: any logged-in user.
 - admin: users with `is_staff`.
 
-List endpoints return 20 results per page; use `?page=` to get more pages. Endpoints marked "Searchable" take `?q=`. The search terms are separated by spaces, and each term must match at least one of the listed fields, ignoring case.
+List endpoints return 20 results per page; use `?page=` to get more pages, or `?page_size=` (up to 100) to change the page size. Endpoints marked "Searchable" take `?q=`. The search terms are separated by spaces, and each term must match at least one of the listed fields, ignoring case.
 
 Endpoints marked "Filters" also take exact-match parameters, which can be combined with each other and with `?q=`. An invalid value gives 400.
 
@@ -96,7 +96,7 @@ Endpoints marked "Filters" also take exact-match parameters, which can be combin
 | PUT/PATCH | `/books/{id}` | admin  | Stock can't go below 0. Setting `is_active` back to true restores a deleted book |
 | DELETE    | `/books/{id}` | admin  | Soft delete |
 
-Book responses include `authors` (ids) and `authors_detail` (ids and names). `restock_threshold` and `restock_amount` are only included for admins.
+Book responses include `authors` (ids) and `authors_detail` (ids and names), plus `publisher_name` and `category_name` next to the `publisher` and `category` ids. `restock_threshold` and `restock_amount` are only included for admins.
 
 ### Authors
 
