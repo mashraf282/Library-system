@@ -29,6 +29,10 @@ export default function NavBar() {
       <Link className={styles.brand} to="/">
         Bookstore
       </Link>
+      <nav className={styles.links} aria-label="Main navigation">
+        <Link to="/">Home</Link>
+        <Link to="/search">Catalog</Link>
+      </nav>
       <div className={styles.right}>
         <button
           type="button"

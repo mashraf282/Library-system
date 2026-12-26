@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import AdminPageLayout from '../components/AdminPageLayout'
-import { API_ROOT, getErrorMessage, getRequestError, getResults, readResponse } from '../api'
+import AsyncCatalogSelect from '../components/AsyncCatalogSelect'
+import { API_ROOT, getErrorMessage, getRequestError, readResponse } from '../api'
 import { useAuth } from '../AuthContext'
 import styles from './Admin.module.css'
 
@@ -43,30 +44,13 @@ export default function AdminReports() {
   const [start, setStart] = useState('')
   const [end, setEnd] = useState('')
   const [category, setCategory] = useState('')
+  const [selectedCategory, setSelectedCategory] = useState(null)
   const [isbn, setIsbn] = useState('')
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
-  const [categories, setCategories] = useState([])
-
   useEffect(() => { document.title = 'Bookstore - Reports' }, [])
-
-  useEffect(() => {
-    let cancelled = false
-    async function loadCategories() {
-      try {
-        const response = await fetch(`${API_ROOT}/categories`)
-        const result = await readResponse(response)
-        if (!response.ok) throw new Error(getErrorMessage(result, 'Could not load categories.'))
-        if (!cancelled) setCategories(getResults(result))
-      } catch (loadError) {
-        if (!cancelled) setError(getRequestError(loadError, 'Could not load categories.'))
-      }
-    }
-    loadCategories()
-    return () => { cancelled = true }
-  }, [])
 
   async function fetchReport(event) {
     event.preventDefault()
@@ -94,9 +78,9 @@ export default function AdminReports() {
     } else if (report === 'top-books') {
       path = `/reports/top-books?${new URLSearchParams({ category })}`
     } else if (report === 'order-count') {
-      path = `/book_orders?${new URLSearchParams({ book__isbn: isbn.trim(), page: '1' })}`
+      path = `/book_orders?${new URLSearchParams({ book__isbn: isbn.trim(), page: '1', page_size: '100' })}`
     } else {
-      path = `/book_orders?${new URLSearchParams({ status: 'pending', page: '1' })}`
+      path = `/book_orders?${new URLSearchParams({ status: 'pending', page: '1', page_size: '100' })}`
     }
     try {
       const response = await fetch(`${API_ROOT}${path}`, {
@@ -108,7 +92,9 @@ export default function AdminReports() {
       }
       const result = await readResponse(response)
       if (!response.ok) throw new Error(getErrorMessage(result, 'Could not generate this report.'))
-      setData(result)
+      setData(report === 'order-count' && Number.isInteger(result?.count)
+        ? { isbn: isbn.trim(), count: result.count }
+        : result)
     } catch (reportError) {
       setError(getRequestError(reportError))
     } finally {
@@ -133,9 +119,15 @@ export default function AdminReports() {
             <label className={styles.field}>Start date<input type="date" value={start} onChange={(event) => setStart(event.target.value)} required /></label>
             <label className={styles.field}>End date<input type="date" value={end} onChange={(event) => setEnd(event.target.value)} required /></label>
           </>}
-          {report === 'top-books' && <label className={styles.field}>Category<select value={category} onChange={(event) => setCategory(event.target.value)} required>
-            <option value="">Select category</option>{categories.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
-          </select></label>}
+          {report === 'top-books' && <label className={styles.field}>Category
+            <AsyncCatalogSelect endpoint="categories"
+              value={selectedCategory}
+              onChange={(option) => {
+                setSelectedCategory(option || null)
+                setCategory(option?.value || '')
+              }}
+              placeholder="Search categories" />
+          </label>}
           {report === 'order-count' && <label className={styles.field}>Book ISBN<input value={isbn} onChange={(event) => setIsbn(event.target.value)} required /></label>}
           <button className={styles.primaryButton} type="submit" disabled={loading}>{loading ? 'Generating...' : 'Generate report'}</button>
         </form>

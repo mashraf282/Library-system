@@ -17,10 +17,33 @@
   letter-spacing: 0.04em;
 }
 
+.links {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-left: auto;
+  margin-right: 20px;
+}
+
+.links a {
+  color: var(--text);
+  text-decoration: none;
+}
+
+.links a:hover {
+  color: var(--highlight);
+}
+
 .right {
   display: flex;
   align-items: center;
   gap: 12px;
+}
+
+@media (max-width: 768px) {
+  .links {
+    margin: 0;
+  }
 }
 
 .themeBtn {

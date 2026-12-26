@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import styles from './Login.module.css'
 import { useAuth } from '../AuthContext'
+import NavBar from '../components/NavBar'
+import { API_ROOT, getErrorMessage, getRequestError, readResponse } from '../api'
 
 export default function Register() {
   const navigate = useNavigate()
@@ -47,8 +49,8 @@ export default function Register() {
     const firstValue = firstName.trim()
     const lastValue = lastName.trim()
     const emailValue = email.trim()
-    const passwordValue = password.trim()
-    const confirmValue = confirmPassword.trim()
+    const passwordValue = password
+    const confirmValue = confirmPassword
     const addressValue = shippingAddress.trim()
     const phoneValue = phoneNumber.trim()
     let hasError = false
@@ -107,8 +109,8 @@ export default function Register() {
     if (passwordValue === '') {
       setPasswordError('Password field cannot be empty.')
       hasError = true
-    } else if (passwordValue.length <= 8) {
-      setPasswordError('Password must be longer than 8 characters.')
+    } else if (passwordValue.length < 8) {
+      setPasswordError('Password must be at least 8 characters long.')
       hasError = true
     } else if (!/[a-zA-Z]/.test(passwordValue) || !/\d/.test(passwordValue)) {
       setPasswordError('Password must contain both letters and numbers.')
@@ -144,7 +146,7 @@ export default function Register() {
     }
 
     try {
-      const response = await fetch('http://127.0.0.1:8000/api/auth/signup', {
+      const response = await fetch(`${API_ROOT}/auth/signup`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -160,17 +162,10 @@ export default function Register() {
         }),
       })
 
-      const data = await response.json().catch(() => ({}))
+      const data = await readResponse(response)
 
       if (!response.ok) {
-        const [field, messages] = Object.entries(data)[0] || []
-        const firstMessage = Array.isArray(messages) ? messages[0] : messages
-
-        if (!firstMessage) {
-          setServerError('Registration failed.')
-        } else {
-          setServerError(firstMessage)
-        }
+        setServerError(getErrorMessage(data, 'Registration failed.'))
         return
       }
 
@@ -182,14 +177,16 @@ export default function Register() {
       saveToken(data.token)
 
       navigate('/')
-    } catch {
-      setServerError('Could not connect to the server.')
+    } catch (registrationError) {
+      setServerError(getRequestError(registrationError))
     }
   }
 
   return (
-    <form id="regForm" className={styles.form} onSubmit={handleSubmit}>
-      <div className={styles.card}>
+    <div className={styles.page}>
+      <NavBar />
+      <form id="regForm" className={styles.form} onSubmit={handleSubmit}>
+        <div className={styles.card}>
         <label className={styles.label} htmlFor="username">Username:</label>
         {usernameError && (
           <small className={styles.errorText} id="usernameError">{usernameError}</small>
@@ -311,7 +308,8 @@ export default function Register() {
         <Link className={styles.link} to="/login">
           Already have an account? Log in here
         </Link>
-      </div>
-    </form>
+        </div>
+      </form>
+    </div>
   )
 }

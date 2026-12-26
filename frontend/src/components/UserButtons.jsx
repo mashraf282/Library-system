@@ -1,50 +1,34 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../AuthContext'
 import { API_ROOT, getErrorMessage, getRequestError, readResponse } from '../api'
+import CartButton from './CartButton'
 import styles from './UserButtons.module.css'
 
 export default function UserButtons() {
   const navigate = useNavigate()
-  const { token, clearToken } = useAuth()
-  const [isAdmin, setIsAdmin] = useState(false)
-  const [roleError, setRoleError] = useState('')
-
-  useEffect(() => {
-    let cancelled = false
-    async function loadRole() {
-      try {
-        const response = await fetch(`${API_ROOT}/users/me`, {
-          headers: { Authorization: `Token ${token}` },
-        })
-        if (response.status === 401) {
-          clearToken()
-          navigate('/login', { replace: true })
-          return
-        }
-        const data = await readResponse(response)
-        if (!response.ok) {
-          throw new Error(getErrorMessage(data, 'Could not load account permissions.'))
-        }
-        if (!cancelled) setIsAdmin(Boolean(data.is_staff || data.is_admin))
-      } catch (error) {
-        if (!cancelled) {
-          setRoleError(getRequestError(error, 'Could not load account permissions.'))
-        }
-      }
-    }
-    loadRole()
-    return () => { cancelled = true }
-  }, [token, clearToken, navigate])
+  const { token, user, userLoading, userError, clearToken } = useAuth()
+  const [logoutError, setLogoutError] = useState('')
+  const [loggingOut, setLoggingOut] = useState(false)
 
   async function handleLogout() {
-    if (token) {
-      await fetch('http://127.0.0.1:8000/api/auth/logout', {
+    setLogoutError('')
+    setLoggingOut(true)
+    try {
+      const response = await fetch(`${API_ROOT}/auth/logout`, {
         method: 'POST',
         headers: {
           Authorization: `Token ${token}`,
         },
-      }).catch(() => {})
+      })
+      if (response.status !== 401) {
+        const data = await readResponse(response)
+        if (!response.ok) throw new Error(getErrorMessage(data, 'Could not log out.'))
+      }
+    } catch (error) {
+      setLogoutError(getRequestError(error))
+      setLoggingOut(false)
+      return
     }
 
     clearToken()
@@ -54,10 +38,11 @@ export default function UserButtons() {
   return (
     <>
     <div className={styles.group}>
-      {!isAdmin && <Link className={`${styles.button} ${styles.profile}`} to="/cart">Cart</Link>}
-      {isAdmin && (
+      {!userLoading && user && !user.is_staff && <CartButton />}
+      {!userLoading && user?.is_staff && (
         <>
           <Link className={`${styles.button} ${styles.profile}`} to="/admin/books">Manage books</Link>
+          <Link className={`${styles.button} ${styles.profile}`} to="/admin/contributors">Manage contributors</Link>
           <Link className={`${styles.button} ${styles.profile}`} to="/admin/book-orders">Publisher orders</Link>
           <Link className={`${styles.button} ${styles.profile}`} to="/admin/reports">Reports</Link>
         </>
@@ -69,11 +54,13 @@ export default function UserButtons() {
         type="button"
         className={`${styles.button} ${styles.logout}`}
         onClick={handleLogout}
+        disabled={loggingOut}
       >
-        Log out
+        {loggingOut ? 'Logging out...' : 'Log out'}
       </button>
     </div>
-    {roleError && <span className={styles.roleError} role="alert">{roleError}</span>}
+    {logoutError && <span className={styles.roleError} role="alert">{logoutError}</span>}
+    {!userLoading && userError && <span className={styles.roleError} role="alert">{userError}</span>}
     </>
   )
 }

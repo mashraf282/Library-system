@@ -1,7 +1,16 @@
+.page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--bg-primary);
+}
+
 .form {
   display: grid;
   place-items: center;
-  min-height: 100vh;
+  flex: 1;
+  padding: 24px 16px;
+  box-sizing: border-box;
   font-family: sans-serif;
   background-color: var(--bg-primary);
   color: var(--text);

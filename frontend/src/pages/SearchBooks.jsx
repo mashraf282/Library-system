@@ -1,15 +1,10 @@
 import { useEffect, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../AuthContext'
+import AsyncCatalogSelect from '../components/AsyncCatalogSelect'
 import NavBar from '../components/NavBar'
 import { API_ROOT, getErrorMessage, getRequestError, getResults, readResponse } from '../api'
 import styles from './Catalog.module.css'
-
-const emptyOptions = { categories: [], authors: [], publishers: [] }
-
-function optionLabel(option) {
-  return option.name || option.title || String(option.id ?? '')
-}
 
 function formatPrice(value) {
   const price = Number(value)
@@ -18,6 +13,7 @@ function formatPrice(value) {
 
 export default function SearchBooks() {
   const { token } = useAuth()
+  const location = useLocation()
   const [searchParams, setSearchParams] = useSearchParams()
   const initialQuery = searchParams.get('q') || ''
   const [query, setQuery] = useState(initialQuery)
@@ -26,7 +22,11 @@ export default function SearchBooks() {
     category: searchParams.get('category') || '',
     publisher: searchParams.get('publisher') || '',
   })
-  const [options, setOptions] = useState(emptyOptions)
+  const [selectedOptions, setSelectedOptions] = useState({
+    authors: null,
+    category: null,
+    publisher: null,
+  })
   const [books, setBooks] = useState([])
   const [loading, setLoading] = useState(true)
   const [optionsError, setOptionsError] = useState('')
@@ -43,23 +43,23 @@ export default function SearchBooks() {
     let cancelled = false
     async function loadOptions() {
       try {
-        const endpoints = ['categories', 'authors', 'publishers']
-        const responses = await Promise.all(
-          endpoints.map((endpoint) => fetch(`${API_ROOT}/${endpoint}`))
-        )
-        const data = await Promise.all(responses.map(readResponse))
-        const failed = responses.findIndex((response) => !response.ok)
-        if (failed >= 0) {
-          throw new Error(
-            getErrorMessage(data[failed], `Could not load ${endpoints[failed]}.`)
-          )
-        }
+        const fields = [
+          ['category', 'categories'],
+          ['authors', 'authors'],
+          ['publisher', 'publishers'],
+        ]
+        const loaded = await Promise.all(fields.map(async ([field, endpoint]) => {
+          const id = searchParams.get(field)
+          if (!id) return [field, null]
+          const response = await fetch(`${API_ROOT}/${endpoint}/${encodeURIComponent(id)}`)
+          const data = await readResponse(response)
+          if (!response.ok) {
+            throw new Error(getErrorMessage(data, `Could not load selected ${field}.`))
+          }
+          return [field, { value: String(data.id), label: data.name }]
+        }))
         if (!cancelled) {
-          setOptions({
-            categories: getResults(data[0]),
-            authors: getResults(data[1]),
-            publishers: getResults(data[2]),
-          })
+          setSelectedOptions(Object.fromEntries(loaded))
         }
       } catch (loadError) {
         if (!cancelled) {
@@ -71,18 +71,25 @@ export default function SearchBooks() {
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [searchParams])
+
+  useEffect(() => {
+    setQuery(searchParams.get('q') || '')
+    setFilters({
+      authors: searchParams.get('authors') || '',
+      category: searchParams.get('category') || '',
+      publisher: searchParams.get('publisher') || '',
+    })
+    setPage(Number(searchParams.get('page')) || 1)
+  }, [searchParams])
 
   useEffect(() => {
     let cancelled = false
     async function loadBooks() {
       setLoading(true)
       setError('')
-      const params = new URLSearchParams({ page: String(page) })
-      if (initialQuery.trim()) params.set('q', initialQuery.trim())
-      for (const [name, value] of Object.entries(filters)) {
-        if (value) params.set(name, value)
-      }
+      const params = new URLSearchParams(searchParams)
+      if (!params.has('page')) params.set('page', '1')
 
       try {
         const headers = token ? { Authorization: `Token ${token}` } : {}
@@ -109,7 +116,7 @@ export default function SearchBooks() {
     return () => {
       cancelled = true
     }
-  }, [initialQuery, filters, page, token])
+  }, [searchParams, token])
 
   function submitSearch(event) {
     event.preventDefault()
@@ -124,9 +131,10 @@ export default function SearchBooks() {
   }
 
   function updateFilter(event) {
-    const { name, value } = event.target
-    setFilters((current) => ({ ...current, [name]: value }))
-    setPage(1)
+    const { name, value } = event
+    const field = name
+    setFilters((current) => ({ ...current, [field]: value?.value || '' }))
+    setSelectedOptions((current) => ({ ...current, [field]: value || null }))
   }
 
   const resultCount =
@@ -146,46 +154,31 @@ export default function SearchBooks() {
 
         <form className={styles.searchPanel} onSubmit={submitSearch}>
           <label className={styles.field}>
-            <span>Title or ISBN</span>
+            <span>Search catalog</span>
             <input
               type="search"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search by title or ISBN"
+              placeholder="Search by title, ISBN, author, category, or publisher"
             />
           </label>
           <label className={styles.field}>
             <span>Category</span>
-            <select name="category" value={filters.category} onChange={updateFilter}>
-              <option value="">All categories</option>
-              {options.categories.map((item) => (
-                <option key={item.id ?? item.name} value={item.id ?? item.name}>
-                  {optionLabel(item)}
-                </option>
-              ))}
-            </select>
+            <AsyncCatalogSelect endpoint="categories" value={selectedOptions.category}
+              onChange={(option) => updateFilter({ name: 'category', value: option })}
+              isClearable placeholder="All categories" />
           </label>
           <label className={styles.field}>
             <span>Author</span>
-            <select name="authors" value={filters.authors} onChange={updateFilter}>
-              <option value="">All authors</option>
-              {options.authors.map((item) => (
-                <option key={item.id ?? item.name} value={item.id ?? item.name}>
-                  {optionLabel(item)}
-                </option>
-              ))}
-            </select>
+            <AsyncCatalogSelect endpoint="authors" value={selectedOptions.authors}
+              onChange={(option) => updateFilter({ name: 'authors', value: option })}
+              isClearable placeholder="All authors" />
           </label>
           <label className={styles.field}>
             <span>Publisher</span>
-            <select name="publisher" value={filters.publisher} onChange={updateFilter}>
-              <option value="">All publishers</option>
-              {options.publishers.map((item) => (
-                <option key={item.id ?? item.name} value={item.id ?? item.name}>
-                  {optionLabel(item)}
-                </option>
-              ))}
-            </select>
+            <AsyncCatalogSelect endpoint="publishers" value={selectedOptions.publisher}
+              onChange={(option) => updateFilter({ name: 'publisher', value: option })}
+              isClearable placeholder="All publishers" />
           </label>
           <button type="submit" className={styles.primaryButton}>Search catalog</button>
         </form>
@@ -204,21 +197,22 @@ export default function SearchBooks() {
             {books.map((book) => (
               <article className={styles.bookCard} key={book.isbn}>
                 <div className={styles.bookTopline}>
-                  <span className={styles.category}>{book.category || 'Book'}</span>
+                  <span className={styles.category}>{book.category_name || 'Book'}</span>
                   <span className={Number(book.stock) > 0 ? styles.available : styles.unavailable}>
                     {Number(book.stock) > 0 ? `${book.stock} in stock` : 'Out of stock'}
                   </span>
                 </div>
                 <h2 className={styles.bookTitle}>{book.title}</h2>
                 <p className={styles.bookMeta}>
-                  {Array.isArray(book.authors)
-                    ? book.authors.map((author) => typeof author === 'string' ? author : author.name).join(', ')
+                    {Array.isArray(book.authors_detail)
+                      ? book.authors_detail.map((author) => author.name).join(', ')
                     : book.author || 'Author not listed'}
                 </p>
                 <p className={styles.bookIsbn}>ISBN {book.isbn}</p>
                 <div className={styles.cardFooter}>
                   <strong>{formatPrice(book.price)}</strong>
-                  <Link className={styles.secondaryButton} to={`/books/${encodeURIComponent(book.id)}`}>
+                  <Link className={styles.secondaryButton}
+                    to={`/books/${encodeURIComponent(book.id)}?${new URLSearchParams({ from: `${location.pathname}${location.search}` })}`}>
                     View details
                   </Link>
                 </div>
@@ -229,10 +223,22 @@ export default function SearchBooks() {
         {!loading && (hasPrevious || hasNext) && (
           <nav className={styles.pagination} aria-label="Search result pages">
             <button type="button" className={styles.secondaryButton} disabled={!hasPrevious}
-              onClick={() => setPage((current) => Math.max(1, current - 1))}>Previous</button>
+              onClick={() => {
+                const nextPage = Math.max(1, page - 1)
+                const params = new URLSearchParams(searchParams)
+                params.set('page', String(nextPage))
+                setPage(nextPage)
+                setSearchParams(params)
+              }}>Previous</button>
             <span>Page {page}</span>
             <button type="button" className={styles.secondaryButton} disabled={!hasNext}
-              onClick={() => setPage((current) => current + 1)}>Next</button>
+              onClick={() => {
+                const nextPage = page + 1
+                const params = new URLSearchParams(searchParams)
+                params.set('page', String(nextPage))
+                setPage(nextPage)
+                setSearchParams(params)
+              }}>Next</button>
           </nav>
         )}
       </main>

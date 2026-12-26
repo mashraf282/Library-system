@@ -257,6 +257,25 @@
   gap: 12px;
 }
 
+.detailActions label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.detailActions input {
+  width: 96px;
+  min-height: 40px;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border: 1px solid color-mix(in srgb, var(--text), transparent 78%);
+  border-radius: 7px;
+  background: var(--bg-primary);
+  color: var(--text);
+}
+
 .success {
   padding: 11px 14px;
   border: 1px solid var(--highlight);

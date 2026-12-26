@@ -2,17 +2,8 @@ import { useEffect, useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { useAuth } from '../AuthContext'
 import NavBar from '../components/NavBar'
+import { API_ROOT, getErrorMessage, getRequestError, readResponse } from '../api'
 import styles from './OrderHistory.module.css'
-
-function getErrorMessage(data, fallback) {
-  const [, messages] = Object.entries(data)[0] || []
-  const firstMessage = Array.isArray(messages) ? messages[0] : messages
-
-  if (!firstMessage) {
-    return fallback
-  }
-  return firstMessage
-}
 
 function formatDate(value) {
   if (!value) {
@@ -38,9 +29,7 @@ function formatMoney(value) {
 
 export default function OrderHistory() {
   const navigate = useNavigate()
-  const { token, clearToken } = useAuth()
-
-  const [userId, setUserId] = useState(null)
+  const { token, user, userLoading, userError, clearToken } = useAuth()
   const [orders, setOrders] = useState([])
   const [count, setCount] = useState(0)
   const [hasNext, setHasNext] = useState(false)
@@ -60,61 +49,10 @@ export default function OrderHistory() {
   }, [])
 
   useEffect(() => {
-    if (!token) {
+    if (!token || userLoading) {
       return
     }
-
-    let cancelled = false
-
-    async function loadUser() {
-      setLoading(true)
-      setError('')
-
-      try {
-        const response = await fetch('http://127.0.0.1:8000/api/users/me', {
-          headers: {
-            Authorization: `Token ${token}`,
-          },
-        })
-
-        if (response.status === 401) {
-          clearToken()
-          navigate('/login', { replace: true })
-          return
-        }
-
-        const data = await response.json().catch(() => ({}))
-
-        if (!response.ok) {
-          if (!cancelled) {
-            setError(getErrorMessage(data, 'Failed to load user details.'))
-            setLoading(false)
-          }
-          return
-        }
-
-        if (!cancelled) {
-          setUserId(data.id)
-        }
-      } catch {
-        if (!cancelled) {
-          setError('Could not connect to the server.')
-          setLoading(false)
-        }
-      }
-    }
-
-    loadUser()
-
-    return () => {
-      cancelled = true
-    }
-  }, [token, clearToken, navigate])
-
-  useEffect(() => {
-    if (!token || userId === null) {
-      return
-    }
+    if (!user) return
 
     let cancelled = false
 
@@ -123,7 +61,7 @@ export default function OrderHistory() {
       setError('')
 
       const params = new URLSearchParams()
-      params.set('user', String(userId))
+      if (!user.is_staff) params.set('user', String(user.id))
       params.set('page', String(page))
 
       if (filters.q) {
@@ -138,7 +76,7 @@ export default function OrderHistory() {
 
       try {
         const response = await fetch(
-          `http://127.0.0.1:8000/api/user_orders?${params.toString()}`,
+          `${API_ROOT}/user_orders?${params.toString()}`,
           {
             headers: {
               Authorization: `Token ${token}`,
@@ -152,7 +90,7 @@ export default function OrderHistory() {
           return
         }
 
-        const data = await response.json().catch(() => ({}))
+        const data = await readResponse(response)
 
         if (!response.ok) {
           if (!cancelled) {
@@ -171,9 +109,9 @@ export default function OrderHistory() {
           setHasNext(Boolean(data.next))
           setHasPrevious(Boolean(data.previous))
         }
-      } catch {
+      } catch (loadError) {
         if (!cancelled) {
-          setError('Could not connect to the server.')
+          setError(getRequestError(loadError))
         }
       } finally {
         if (!cancelled) {
@@ -187,7 +125,7 @@ export default function OrderHistory() {
     return () => {
       cancelled = true
     }
-  }, [token, userId, page, filters, clearToken, navigate])
+  }, [token, user, userLoading, userError, page, filters, clearToken, navigate])
 
   if (!token) {
     return <Navigate to="/login" replace />
@@ -229,6 +167,7 @@ export default function OrderHistory() {
         <div className={styles.header}>
           <div>
             <h1 className={styles.title}>Order History</h1>
+            {user?.is_staff && <p className={styles.count}>All customer orders</p>}
             {!loading && !error && (
               <p className={styles.count}>
                 {count === 1 ? '1 order' : `${count} orders`}
@@ -298,9 +237,11 @@ export default function OrderHistory() {
           </div>
         </form>
 
-        {error && <p className={styles.error}>{error}</p>}
+        {(error || (!userLoading && userError)) && (
+          <p className={styles.error}>{error || userError}</p>
+        )}
 
-        {loading && <p className={styles.status}>Loading orders...</p>}
+        {(userLoading || (loading && user)) && <p className={styles.status}>Loading orders...</p>}
 
         {!loading && !error && orders.length === 0 && (
           <div className={styles.empty}>
@@ -318,7 +259,7 @@ export default function OrderHistory() {
                 Clear filters
               </button>
             ) : (
-              <Link className={styles.secondaryBtn} to="/">
+              <Link className={styles.secondaryBtn} to="/search">
                 Browse books
               </Link>
             )}
@@ -335,6 +276,7 @@ export default function OrderHistory() {
                   <div className={styles.orderHeader}>
                     <div className={styles.orderMeta}>
                       <h2 className={styles.orderId}>Order #{order.id}</h2>
+                      {user?.is_staff && <span className={styles.orderDate}>Customer: {order.username || order.user}</span>}
                       <p className={styles.orderDate}>
                         {formatDate(order.order_date)}
                       </p>

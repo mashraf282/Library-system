@@ -1,20 +1,14 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import AsyncCatalogSelect from '../components/AsyncCatalogSelect'
 import AdminPageLayout from '../components/AdminPageLayout'
 import { API_ROOT, getErrorMessage, getRequestError, getResults, readResponse } from '../api'
 import { useAuth } from '../AuthContext'
 import styles from './Admin.module.css'
 
-const categories = [
-  { id: 1, name: 'Science' },
-  { id: 2, name: 'Art' },
-  { id: 3, name: 'Religion' },
-  { id: 4, name: 'History' },
-  { id: 5, name: 'Geography' },
-]
 const blankBook = {
   isbn: '', title: '', publication_year: '', price: '', category: '',
-  publisher: '', authors: [], stock: '', threshold: '',
+  publisher: '', authors: [], stock: '', threshold: '', restock_amount: '', is_active: true,
 }
 
 function bookValues(book) {
@@ -29,6 +23,8 @@ function bookValues(book) {
     authors: authors.map((author) => String(typeof author === 'object' ? author.id : author)),
     stock: book.stock ?? '',
     threshold: book.restock_threshold ?? book.threshold ?? '',
+    restock_amount: book.restock_amount ?? '',
+    is_active: book.is_active ?? true,
   }
 }
 
@@ -37,7 +33,11 @@ export default function AdminBooks() {
   const [searchParams] = useSearchParams()
   const [search, setSearch] = useState(searchParams.get('isbn') || '')
   const [books, setBooks] = useState([])
-  const [options, setOptions] = useState({ authors: [], publishers: [] })
+  const [selectedOptions, setSelectedOptions] = useState({
+    category: null,
+    publisher: null,
+    authors: [],
+  })
   const [form, setForm] = useState(blankBook)
   const [selectedIsbn, setSelectedIsbn] = useState('')
   const [selectedBookId, setSelectedBookId] = useState(null)
@@ -48,25 +48,6 @@ export default function AdminBooks() {
 
   useEffect(() => {
     document.title = 'Bookstore - Manage books'
-    let cancelled = false
-    async function loadOptions() {
-      try {
-        const responses = await Promise.all([
-          fetch(`${API_ROOT}/authors`),
-          fetch(`${API_ROOT}/publishers`),
-        ])
-        const data = await Promise.all(responses.map(readResponse))
-        const failed = responses.findIndex((response) => !response.ok)
-        if (failed >= 0) throw new Error(getErrorMessage(data[failed], 'Could not load author and publisher options.'))
-        if (!cancelled) {
-          setOptions({ authors: getResults(data[0]), publishers: getResults(data[1]) })
-        }
-      } catch (loadError) {
-        if (!cancelled) setError(getRequestError(loadError, 'Could not load book form options.'))
-      }
-    }
-    loadOptions()
-    return () => { cancelled = true }
   }, [])
 
   function changeField(event) {
@@ -79,13 +60,35 @@ export default function AdminBooks() {
     }))
   }
 
-  async function searchBooks(event) {
-    event.preventDefault()
+  const selectBook = useCallback((book) => {
+    setSelectedIsbn(book.isbn)
+    setSelectedBookId(book.id)
+    setForm(bookValues(book))
+    setSelectedOptions({
+      category: book.category ? {
+        value: String(book.category),
+        label: book.category_name || String(book.category),
+      } : null,
+      publisher: book.publisher ? {
+        value: String(book.publisher),
+        label: book.publisher_name || String(book.publisher),
+      } : null,
+      authors: (book.authors_detail || []).map((author) => ({
+        value: String(author.id),
+        label: author.name,
+      })),
+    })
+    setError('')
+    setSuccess('')
+  }, [])
+
+  const searchBooks = useCallback(async (event, searchTerm) => {
+    event?.preventDefault()
     setError('')
     setSuccess('')
     setLoading(true)
     try {
-      const params = new URLSearchParams({ q: search.trim(), page: '1' })
+      const params = new URLSearchParams({ q: searchTerm.trim(), page: '1', page_size: '100' })
       const response = await fetch(`${API_ROOT}/books?${params}`, {
         headers: { Authorization: `Token ${token}` },
       })
@@ -103,20 +106,18 @@ export default function AdminBooks() {
     } finally {
       setLoading(false)
     }
-  }
+  }, [token, clearToken, selectBook])
 
-  function selectBook(book) {
-    setSelectedIsbn(book.isbn)
-    setSelectedBookId(book.id)
-    setForm(bookValues(book))
-    setError('')
-    setSuccess('')
-  }
+  useEffect(() => {
+    const requestedIsbn = searchParams.get('isbn')
+    if (requestedIsbn) searchBooks(null, requestedIsbn)
+  }, [searchParams, searchBooks])
 
   function startNewBook() {
     setSelectedIsbn('')
     setSelectedBookId(null)
     setForm(blankBook)
+    setSelectedOptions({ category: null, publisher: null, authors: [] })
     setError('')
     setSuccess('')
   }
@@ -133,12 +134,13 @@ export default function AdminBooks() {
         Number(form.publication_year) < 0 ||
         !Number.isFinite(Number(form.price)) || Number(form.price) < 0 ||
         !Number.isInteger(Number(form.stock)) || Number(form.stock) < 0 ||
-        !Number.isInteger(Number(form.threshold)) || Number(form.threshold) < 0) {
-      setError('Year, price, stock, and threshold must be valid non-negative values.')
+        !Number.isInteger(Number(form.threshold)) || Number(form.threshold) < 0 ||
+        !Number.isInteger(Number(form.restock_amount)) || Number(form.restock_amount) < 1) {
+      setError('Year, price, stock, and threshold must be valid non-negative values; restock amount must be a positive whole number.')
       return
     }
-    if (!form.publisher) {
-      setError('Select a publisher.')
+    if (!form.publisher || !form.category) {
+      setError('Select a category and publisher.')
       return
     }
     setSaving(true)
@@ -152,6 +154,8 @@ export default function AdminBooks() {
       authors: form.authors.map(Number),
       stock: Number(form.stock),
       restock_threshold: Number(form.threshold),
+      restock_amount: Number(form.restock_amount),
+      is_active: Boolean(form.is_active),
     }
     try {
       const response = await fetch(
@@ -173,8 +177,20 @@ export default function AdminBooks() {
       if (!response.ok) throw new Error(getErrorMessage(data, 'Could not save this book.'))
       const saved = data && typeof data === 'object' ? data : payload
       setForm(bookValues({ ...payload, ...saved }))
+      setSelectedOptions((current) => ({
+        category: saved.category_name ? { value: String(saved.category), label: saved.category_name } : current.category,
+        publisher: saved.publisher_name ? { value: String(saved.publisher), label: saved.publisher_name } : current.publisher,
+        authors: saved.authors_detail
+          ? saved.authors_detail.map((author) => ({ value: String(author.id), label: author.name }))
+          : current.authors,
+      }))
       setSelectedIsbn(saved.isbn || payload.isbn)
       setSelectedBookId(saved.id || selectedBookId)
+      setBooks((current) => {
+        const index = current.findIndex((book) => book.id === saved.id)
+        if (index < 0) return [saved, ...current]
+        return current.map((book) => book.id === saved.id ? saved : book)
+      })
       setSuccess(selectedIsbn
         ? 'Book updated. Stock changes may create a pending publisher order automatically.'
         : 'Book added to the catalog.')
@@ -200,6 +216,8 @@ export default function AdminBooks() {
       }
       const data = await readResponse(response)
       if (!response.ok) throw new Error(getErrorMessage(data, 'Could not remove this book.'))
+      setBooks((current) => current.map((book) =>
+        book.id === selectedBookId ? { ...book, is_active: false } : book))
       startNewBook()
       setSuccess('Book removed from the catalog.')
     } catch (deleteError) {
@@ -212,7 +230,7 @@ export default function AdminBooks() {
       <div className={styles.columns}>
         <section className={styles.panel}>
           <h2 className={styles.sectionTitle}>Find a book to update</h2>
-          <form className={styles.inlineForm} onSubmit={searchBooks}>
+          <form className={styles.inlineForm} onSubmit={(event) => searchBooks(event, search)}>
             <input aria-label="Search book by ISBN or title" value={search}
               onChange={(event) => setSearch(event.target.value)} placeholder="ISBN or title" />
             <button className={styles.primaryButton} type="submit" disabled={loading || !search.trim()}>
@@ -226,7 +244,7 @@ export default function AdminBooks() {
                   <button type="button" className={styles.resultButton}
                     onClick={() => selectBook(book)}>
                     <span><strong>{book.title}</strong><small>ISBN {book.isbn}</small></span>
-                    <span>{book.stock ?? '—'} in stock</span>
+                    <span>{book.is_active === false ? 'Inactive' : 'Active'} · {book.stock ?? '—'} in stock</span>
                   </button>
                 </li>
               ))}
@@ -246,24 +264,42 @@ export default function AdminBooks() {
             <label className={styles.field}>Title<input name="title" value={form.title} onChange={changeField} required /></label>
             <label className={styles.field}>Publication year<input name="publication_year" type="number" min="0" value={form.publication_year} onChange={changeField} required /></label>
             <label className={styles.field}>Price<input name="price" type="number" min="0" step="0.01" value={form.price} onChange={changeField} required /></label>
-            <label className={styles.field}>Category<select name="category" value={form.category} onChange={changeField} required>
-              <option value="">Select category</option>{categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}
-            </select></label>
-            <label className={styles.field}>Publisher<select name="publisher" value={form.publisher} onChange={changeField} required>
-              <option value="">Select publisher</option>{options.publishers.map((publisher) => <option key={publisher.id} value={publisher.id}>{publisher.name}</option>)}
-            </select></label>
+            <label className={styles.field}>Category
+              <AsyncCatalogSelect endpoint="categories" value={selectedOptions.category}
+                onChange={(option) => {
+                  setSelectedOptions((current) => ({ ...current, category: option }))
+                  setForm((current) => ({ ...current, category: option?.value || '' }))
+                }}
+                isClearable placeholder="Search categories" />
+            </label>
+            <label className={styles.field}>Publisher
+              <AsyncCatalogSelect endpoint="publishers" value={selectedOptions.publisher}
+                onChange={(option) => {
+                  setSelectedOptions((current) => ({ ...current, publisher: option }))
+                  setForm((current) => ({ ...current, publisher: option?.value || '' }))
+                }}
+                isClearable placeholder="Search publishers" />
+            </label>
             <label className={styles.field}>Authors <span>(select one or more)</span>
-              <select name="authors" multiple value={form.authors} onChange={changeField} required>
-                {options.authors.map((author) => <option key={author.id} value={author.id}>{author.name}</option>)}
-              </select>
+              <AsyncCatalogSelect endpoint="authors" value={selectedOptions.authors}
+                onChange={(authors) => {
+                  const selected = authors || []
+                  setSelectedOptions((current) => ({ ...current, authors: selected }))
+                  setForm((current) => ({ ...current, authors: selected.map((author) => author.value) }))
+                }}
+                isMulti placeholder="Search and select authors" />
             </label>
             <label className={styles.field}>Stock<input name="stock" type="number" min="0" step="1" value={form.stock} onChange={changeField} required /></label>
             <label className={styles.field}>Reorder threshold<input name="threshold" type="number" min="0" step="1" value={form.threshold} onChange={changeField} required /></label>
+            <label className={styles.field}>Restock amount<input name="restock_amount" type="number" min="1" step="1" value={form.restock_amount} onChange={changeField} required /></label>
+            {selectedIsbn && <label className={styles.field}>
+              <span><input name="is_active" type="checkbox" checked={form.is_active} onChange={(event) => setForm((current) => ({ ...current, is_active: event.target.checked }))} /> Active in catalog</span>
+            </label>}
             <div className={styles.formActions}>
               <button className={styles.primaryButton} type="submit" disabled={saving}>
                 {saving ? 'Saving...' : selectedIsbn ? 'Save changes' : 'Create book'}
               </button>
-              {selectedIsbn && <button className={styles.dangerButton} type="button" onClick={deleteBook}>Remove book</button>}
+              {selectedIsbn && form.is_active && <button className={styles.dangerButton} type="button" onClick={deleteBook}>Remove book</button>}
             </div>
           </form>
           <p className={styles.helpText}>When a stock update crosses below its threshold, the database trigger creates a fixed-quantity publisher order.</p>

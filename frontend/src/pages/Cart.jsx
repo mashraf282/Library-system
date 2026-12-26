@@ -3,16 +3,7 @@ import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { useAuth } from '../AuthContext'
 import styles from './Cart.module.css'
 import NavBar from '../components/NavBar'
-
-function getErrorMessage(data, fallback) {
-  const [field, messages] = Object.entries(data)[0] || []
-  const firstMessage = Array.isArray(messages) ? messages[0] : messages
-
-  if (!firstMessage) {
-    return fallback
-  }
-    return firstMessage
-}
+import { API_ROOT, getErrorMessage, getRequestError, readResponse } from '../api'
 
 export default function Cart() {
   const navigate = useNavigate()
@@ -34,7 +25,7 @@ export default function Cart() {
 
     async function loadCart() {
       try {
-        const response = await fetch('http://127.0.0.1:8000/api/cart', {
+        const response = await fetch(`${API_ROOT}/cart`, {
           headers: {
             Authorization: `Token ${token}`,
           },
@@ -46,7 +37,7 @@ export default function Cart() {
           return
         }
 
-        const data = await response.json().catch(() => ({}))
+        const data = await readResponse(response)
 
         if (!response.ok) {
           setError(getErrorMessage(data, 'Failed to load cart.'))
@@ -54,8 +45,8 @@ export default function Cart() {
         }
 
         setItems(Array.isArray(data) ? data : data.items || [])
-      } catch {
-        setError('Could not connect to the server.')
+      } catch (loadError) {
+        setError(getRequestError(loadError))
       } finally {
         setLoading(false)
       }
@@ -78,7 +69,7 @@ export default function Cart() {
     setBusyId(item.isbn)
 
     try {
-      const response = await fetch(`http://127.0.0.1:8000/api/cart/items/${encodeURIComponent(item.isbn)}`, {
+      const response = await fetch(`${API_ROOT}/cart/items/${encodeURIComponent(item.isbn)}`, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
@@ -96,7 +87,7 @@ export default function Cart() {
       }
 
       if (!response.ok) {
-        const data = await response.json().catch(() => ({}))
+        const data = await readResponse(response)
         setError(getErrorMessage(data, 'Failed to update quantity.'))
         return
       }
@@ -107,8 +98,8 @@ export default function Cart() {
         )
       )
 
-    } catch {
-      setError('Could not connect to the server.')
+    } catch (updateError) {
+      setError(getRequestError(updateError))
     } finally {
       setBusyId(null)
     }
@@ -119,7 +110,7 @@ export default function Cart() {
     setBusyId(isbn)
 
     try {
-      const response = await fetch(`http://127.0.0.1:8000/api/cart/items/${encodeURIComponent(isbn)}`, {
+      const response = await fetch(`${API_ROOT}/cart/items/${encodeURIComponent(isbn)}`, {
         method: 'DELETE',
         headers: {
           Authorization: `Token ${token}`,
@@ -133,14 +124,14 @@ export default function Cart() {
       }
 
       if (!response.ok) {
-        const data = await response.json().catch(() => ({}))
+        const data = await readResponse(response)
         setError(getErrorMessage(data, 'Failed to remove item.'))
         return
       }
 
       setItems((prev) => prev.filter((entry) => entry.isbn !== isbn))
-    } catch {
-      setError('Could not connect to the server.')
+    } catch (removeError) {
+      setError(getRequestError(removeError))
     } finally {
       setBusyId(null)
     }
@@ -165,7 +156,7 @@ export default function Cart() {
         {!loading && items.length === 0 && (
           <div className={styles.empty}>
             <p className={styles.status}>Your cart is empty.</p>
-            <Link className={styles.secondaryBtn} to="/">
+            <Link className={styles.secondaryBtn} to="/search">
               Browse books
             </Link>
           </div>
@@ -181,7 +172,9 @@ export default function Cart() {
               return (
                 <li                 key={item.isbn} className={styles.item}>
                   <div className={styles.itemInfo}>
-                    <h2 className={styles.itemTitle}>{item.title}</h2>
+                    <h2 className={styles.itemTitle}>
+                      <Link to={`/books/${encodeURIComponent(item.isbn)}`}>{item.title}</Link>
+                    </h2>
                     <p className={styles.itemPrice}>
                       ${unitPrice.toFixed(2)} each
                     </p>
@@ -202,7 +195,7 @@ export default function Cart() {
                       type="button"
                       className={styles.qtyBtn}
                       aria-label={`Increase quantity of ${item.title}`}
-                      disabled={isBusy}
+                      disabled={isBusy || Number(item.quantity) >= Number(item.stock)}
                       onClick={() => handleUpdateQuantity(item, item.quantity + 1)}
                     >
                       +
@@ -225,7 +218,7 @@ export default function Cart() {
           </ul>
         )}
 
-        <div className={styles.summary}>
+        {!loading && items.length > 0 && <div className={styles.summary}>
           <div className={styles.totalRow}>
             <span>Total</span>
             <span className={styles.totalAmount}>${total.toFixed(2)}</span>
@@ -238,7 +231,7 @@ export default function Cart() {
           >
             Check out
           </button>
-        </div>
+        </div>}
       </main>
     </div>
   )

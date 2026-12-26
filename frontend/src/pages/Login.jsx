@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../AuthContext'
+import NavBar from '../components/NavBar'
+import { API_ROOT, getErrorMessage, getRequestError, readResponse } from '../api'
 import styles from './Login.module.css'
 
 export default function Login() {
@@ -25,7 +27,7 @@ export default function Login() {
     setServerError('')
 
     const usernameValue = username.trim()
-    const passwordValue = password.trim()
+    const passwordValue = password
     let hasError = false
 
     if (usernameValue === '') {
@@ -43,7 +45,7 @@ export default function Login() {
     }
 
     try {
-      const response = await fetch('http://127.0.0.1:8000/api/auth/login', {
+      const response = await fetch(`${API_ROOT}/auth/login`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -54,19 +56,12 @@ export default function Login() {
         }),
       })
 
-      const data = await response.json().catch(() => ({}))
+      const data = await readResponse(response)
 
       if (!response.ok) {
-        const [field, messages] = Object.entries(data)[0] || []
-        const firstMessage = Array.isArray(messages) ? messages[0] : messages
-
-        if (!firstMessage) {
-          setServerError('Login failed.')
-        } else  {
-          setServerError(firstMessage)
-        }
+        setServerError(getErrorMessage(data, 'Login failed.'))
         return
-    }
+      }
 
       if (!data.token) {
         setServerError('No token returned by the server.')
@@ -75,14 +70,16 @@ export default function Login() {
 
       saveToken(data.token)
       navigate('/')
-    } catch {
-      setServerError('Could not connect to the server.')
+    } catch (loginError) {
+      setServerError(getRequestError(loginError))
     }
   }
 
   return (
-    <form id="loginForm" className={styles.form} onSubmit={handleSubmit}>
-      <div className={styles.card}>
+    <div className={styles.page}>
+      <NavBar />
+      <form id="loginForm" className={styles.form} onSubmit={handleSubmit}>
+        <div className={styles.card}>
         <label className={styles.label} htmlFor="username">Username:</label>
         <input
           className={styles.input}
@@ -119,7 +116,8 @@ export default function Login() {
         <Link className={styles.link} to="/register">
           Don&apos;t have an account? Click here to register
         </Link>
-      </div>
-    </form>
+        </div>
+      </form>
+    </div>
   )
 }

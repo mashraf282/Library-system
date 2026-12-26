@@ -2,18 +2,9 @@ import { useEffect, useState } from 'react'
 import { Navigate, useNavigate, useParams, Link } from 'react-router-dom'
 import { useAuth } from '../AuthContext'
 import NavBar from '../components/NavBar'
-import Error from './Error'
+import ErrorPage from './Error'
+import { API_ROOT, getErrorMessage, getRequestError, readResponse } from '../api'
 import styles from './Profile.module.css'
-
-function getErrorMessage(data, fallback) {
-  const [, messages] = Object.entries(data)[0] || []
-  const firstMessage = Array.isArray(messages) ? messages[0] : messages
-
-  if (!firstMessage) {
-    return fallback
-  }
-  return firstMessage
-}
 
 function toFormValues(data) {
   return {
@@ -31,7 +22,7 @@ function toFormValues(data) {
 export default function Profile() {
   const navigate = useNavigate()
   const { id } = useParams()
-  const { token, clearToken } = useAuth()
+  const { token, user, userLoading, userError, clearToken } = useAuth()
 
   const [profile, setProfile] = useState(null)
   const [form, setForm] = useState(toFormValues({}))
@@ -52,6 +43,8 @@ export default function Profile() {
     if (!token) {
       return
     }
+    if (userLoading) return
+    if (!user) return
 
     async function loadProfile() {
       setLoading(true)
@@ -63,39 +56,20 @@ export default function Profile() {
       setProfile(null)
 
       try {
-        const meResponse = await fetch('http://127.0.0.1:8000/api/users/me', {
-          headers: {
-            Authorization: `Token ${token}`,
-          },
-        })
-
-        if (meResponse.status === 401) {
-          clearToken()
-          navigate('/login', { replace: true })
-          return
-        }
-
-        const meData = await meResponse.json().catch(() => ({}))
-
-        if (!meResponse.ok) {
-          setError(getErrorMessage(meData, 'Failed to load profile.'))
-          return
-        }
-
         if (id !== undefined) {
           const requestedId = Number(id)
           if (
             id.trim() === '' ||
             !Number.isInteger(requestedId) ||
-            requestedId !== meData.id
+            requestedId !== user.id
           ) {
             setAccessDenied(true)
             return
           }
         }
 
-        const targetId = id !== undefined ? Number(id) : meData.id
-        const response = await fetch(`http://127.0.0.1:8000/api/users/${targetId}`, {
+        const targetId = id !== undefined ? Number(id) : user.id
+        const response = await fetch(`${API_ROOT}/users/${targetId}`, {
           headers: {
             Authorization: `Token ${token}`,
           },
@@ -112,7 +86,7 @@ export default function Profile() {
           return
         }
 
-        const data = await response.json().catch(() => ({}))
+        const data = await readResponse(response)
 
         if (!response.ok) {
           setError(getErrorMessage(data, 'Failed to load profile.'))
@@ -121,15 +95,15 @@ export default function Profile() {
 
         setProfile(data)
         setForm(toFormValues(data))
-      } catch {
-        setError('Could not connect to the server.')
+      } catch (loadError) {
+        setError(getRequestError(loadError))
       } finally {
         setLoading(false)
       }
     }
 
     loadProfile()
-  }, [id, token, clearToken, navigate])
+  }, [id, token, user, userLoading, userError, clearToken, navigate])
 
   if (!token) {
     return <Navigate to="/login" replace />
@@ -137,7 +111,7 @@ export default function Profile() {
 
   if (accessDenied) {
     return (
-      <Error
+      <ErrorPage
         code={403}
         title="Access denied"
         message="You do not have permission to view this profile."
@@ -190,7 +164,7 @@ export default function Profile() {
     }
 
     try {
-      const response = await fetch(`http://127.0.0.1:8000/api/users/${profile.id}`, {
+      const response = await fetch(`${API_ROOT}/users/${profile.id}`, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
@@ -210,7 +184,7 @@ export default function Profile() {
         return
       }
 
-      const data = await response.json().catch(() => null)
+      const data = await readResponse(response)
 
       if (!response.ok) {
         setError(getErrorMessage(data || {}, 'Failed to update profile.'))
@@ -223,8 +197,8 @@ export default function Profile() {
       setForm(toFormValues(updated))
       setIsEditing(false)
       setSuccess('Profile updated.')
-    } catch {
-      setError('Could not connect to the server.')
+    } catch (saveError) {
+      setError(getRequestError(saveError))
     } finally {
       setSaving(false)
     }
@@ -236,7 +210,7 @@ export default function Profile() {
     setDeleting(true)
 
     try {
-      const response = await fetch(`http://127.0.0.1:8000/api/users/${profile.id}`, {
+      const response = await fetch(`${API_ROOT}/users/${profile.id}`, {
         method: 'DELETE',
         headers: {
           Authorization: `Token ${token}`,
@@ -255,15 +229,15 @@ export default function Profile() {
       }
 
       if (!response.ok) {
-        const data = await response.json().catch(() => ({}))
+        const data = await readResponse(response)
         setError(getErrorMessage(data, 'Failed to delete account.'))
         return
       }
 
       clearToken()
       navigate('/', { replace: true })
-    } catch {
-      setError('Could not connect to the server.')
+    } catch (deleteError) {
+      setError(getRequestError(deleteError))
     } finally {
       setDeleting(false)
     }
@@ -288,10 +262,12 @@ export default function Profile() {
           )}
         </div>
 
-        {error && <p className={styles.error}>{error}</p>}
+        {(error || (!userLoading && userError)) && (
+          <p className={styles.error}>{error || userError}</p>
+        )}
         {success && <p className={styles.success}>{success}</p>}
 
-        {loading && <p className={styles.status}>Loading profile...</p>}
+        {(userLoading || (loading && user)) && <p className={styles.status}>Loading profile...</p>}
 
         {!loading && profile && !isEditing && (
           <>
@@ -356,6 +332,11 @@ export default function Profile() {
               </dl>
             </div>
 
+            <div className={styles.bottomActions}>
+              <Link className={styles.secondaryBtn} to="/orders">
+                Order history
+              </Link>
+            </div>
             <div className={styles.dangerSection}>
                 {!confirmDelete ? (
                   <div className={styles.bottomActions}>
@@ -370,9 +351,6 @@ export default function Profile() {
                     >
                       Delete account
                     </button>
-                    <Link className={styles.secondaryBtn} to="/orders">
-                      Order history
-                    </Link>
                   </div>
                 ) : (
                   <div className={styles.confirmBox}>

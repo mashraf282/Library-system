@@ -6,8 +6,10 @@ import styles from './Admin.module.css'
 
 function formatDate(value) {
   if (!value) return '—'
-  const date = new Date(value)
-  return Number.isNaN(date.getTime()) ? '—' : date.toLocaleString()
+  const dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(value)
+  const date = new Date(dateOnly ? `${value}T00:00:00` : value)
+  if (Number.isNaN(date.getTime())) return '—'
+  return dateOnly ? date.toLocaleDateString() : date.toLocaleString()
 }
 
 export default function PublisherOrders() {
@@ -33,7 +35,7 @@ export default function PublisherOrders() {
       setError('')
       const params = new URLSearchParams({ page: String(page) })
       if (status) params.set('status', status)
-      if (isbnFilter.trim()) params.set('isbn', isbnFilter.trim())
+      if (isbnFilter.trim()) params.set('book__isbn', isbnFilter.trim())
       try {
         const response = await fetch(`${API_ROOT}/book_orders?${params}`, {
           headers: { Authorization: `Token ${token}` },
@@ -116,16 +118,17 @@ export default function PublisherOrders() {
         {!loading && orders.length > 0 && (
           <div className={styles.tableWrap}>
             <table className={styles.table}>
-              <thead><tr><th>Order</th><th>Book</th><th>Quantity</th><th>Order date</th><th>Status</th><th>Action</th></tr></thead>
+              <thead><tr><th>Order</th><th>Book</th><th>Quantity</th><th>Order date</th><th>Received date</th><th>Status</th><th>Action</th></tr></thead>
               <tbody>
                 {orders.map((order) => {
                   const pending = String(order.status).toLowerCase() === 'pending'
                   return (
                     <tr key={order.id}>
                       <td>#{order.id}</td>
-                      <td>{order.isbn || order.book?.isbn || '—'}{order.book?.title ? <small>{order.book.title}</small> : null}</td>
+                      <td>{order.isbn || '—'}<small>{order.title || 'Title unavailable'}</small></td>
                       <td>{order.quantity ?? '—'}</td>
                       <td>{formatDate(order.order_date)}</td>
+                      <td>{formatDate(order.received_date)}</td>
                       <td><span className={pending ? styles.pendingBadge : styles.confirmedBadge}>{order.status || '—'}</span></td>
                       <td>{pending ? <button className={styles.primaryButton} type="button" disabled={busyId === order.id} onClick={() => confirmOrder(order)}>{busyId === order.id ? 'Confirming...' : 'Confirm received'}</button> : '—'}</td>
                     </tr>

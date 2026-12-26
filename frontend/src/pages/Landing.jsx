@@ -9,7 +9,7 @@ import NavBar from '../components/NavBar'
 
 export default function Landing() {
   const navigate = useNavigate()
-  const { token } = useAuth()
+  const { token, user } = useAuth()
 
   useEffect(() => {
     document.title = 'Bookstore'
@@ -38,39 +38,51 @@ export default function Landing() {
         </div>
 
         <div className={styles.heroPanel}>
-          <div className={styles.heroTile}>
+          <Link className={styles.heroTile} to="/search">
             <h2 className={styles.heroTileTitle}>Search Books</h2>
             <p className={styles.heroTileText}>
               Browse and look up available titles in the store catalog.
             </p>
-          </div>
+          </Link>
 
-          <div className={styles.heroTile}>
+          {token && user && !user.is_staff && <Link className={styles.heroTile} to="/cart">
             <h2 className={styles.heroTileTitle}>Shopping Cart</h2>
             <p className={styles.heroTileText}>
               Add books to your cart and review items before checking out.
             </p>
-          </div>
+          </Link>}
 
-          <div className={styles.heroTile}>
+          {token && user && !user.is_staff && <Link className={styles.heroTile} to="/orders">
             <h2 className={styles.heroTileTitle}>Order History</h2>
             <p className={styles.heroTileText}>
               Check previous orders and purchases tied to your account.
             </p>
-          </div>
+          </Link>}
 
-          <div className={styles.heroTile}>
+          {token && <Link className={styles.heroTile} to="/profile">
             <h2 className={styles.heroTileTitle}>Profile</h2>
             <p className={styles.heroTileText}>
               Update your account details and login information anytime.
             </p>
-          </div>
+          </Link>}
+          {user?.is_staff && <Link className={styles.heroTile} to="/admin/books">
+            <h2 className={styles.heroTileTitle}>Manage Books</h2>
+            <p className={styles.heroTileText}>Manage catalog titles and stock.</p>
+          </Link>}
+          {user?.is_staff && <Link className={styles.heroTile} to="/admin/book-orders">
+            <h2 className={styles.heroTileTitle}>Publisher Orders</h2>
+            <p className={styles.heroTileText}>Review and confirm shipments.</p>
+          </Link>}
+          {user?.is_staff && <Link className={styles.heroTile} to="/admin/reports">
+            <h2 className={styles.heroTileTitle}>Reports</h2>
+            <p className={styles.heroTileText}>Review sales and catalog reports.</p>
+          </Link>}
         </div>
       </main>
 
       {!token && (
         <footer className={styles.banner}>
-          Sign in or create an account to start browsing.
+          Browse the catalog freely. Sign in or create an account to purchase books.
           <Link className={styles.bannerLink} to="/register">
             Sign up
           </Link>

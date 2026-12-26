@@ -2,17 +2,8 @@ import { useEffect, useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { useAuth } from '../AuthContext'
 import NavBar from '../components/NavBar'
+import { API_ROOT, getErrorMessage, getRequestError, readResponse } from '../api'
 import styles from './Checkout.module.css'
-
-function getErrorMessage(data, fallback) {
-  const [, messages] = Object.entries(data || {})[0] || []
-  const firstMessage = Array.isArray(messages) ? messages[0] : messages
-
-  if (!firstMessage) {
-    return fallback
-  }
-  return firstMessage
-}
 
 function formatDate(value) {
   if (!value) {
@@ -66,7 +57,7 @@ export default function Checkout() {
       setError('')
 
       try {
-        const response = await fetch('http://127.0.0.1:8000/api/cart', {
+        const response = await fetch(`${API_ROOT}/cart`, {
           headers: {
             Authorization: `Token ${token}`,
           },
@@ -78,7 +69,7 @@ export default function Checkout() {
           return
         }
 
-        const data = await response.json().catch(() => ({}))
+        const data = await readResponse(response)
 
         if (!response.ok) {
           if (!cancelled) {
@@ -96,9 +87,9 @@ export default function Checkout() {
         if (!cancelled) {
           setCartItems(items)
         }
-      } catch {
+      } catch (loadError) {
         if (!cancelled) {
-          setError('Could not connect to the server.')
+          setError(getRequestError(loadError))
         }
       } finally {
         if (!cancelled) {
@@ -154,7 +145,7 @@ export default function Checkout() {
     setSubmitting(true)
 
     try {
-      const response = await fetch('http://127.0.0.1:8000/api/user_orders', {
+      const response = await fetch(`${API_ROOT}/user_orders`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -172,7 +163,7 @@ export default function Checkout() {
         return
       }
 
-      const data = await response.json().catch(() => ({}))
+      const data = await readResponse(response)
 
       if (!response.ok) {
         setError(getErrorMessage(data, 'Failed to place order.'))
@@ -183,8 +174,8 @@ export default function Checkout() {
       setCartItems([])
       setCardNumber('')
       setExpiry('')
-    } catch {
-      setError('Could not connect to the server.')
+    } catch (checkoutError) {
+      setError(getRequestError(checkoutError))
     } finally {
       setSubmitting(false)
     }
@@ -272,7 +263,7 @@ export default function Checkout() {
               <Link className={styles.primaryBtn} to="/orders">
                 View order history
               </Link>
-              <Link className={styles.secondaryBtn} to="/">
+              <Link className={styles.secondaryBtn} to="/search">
                 Continue shopping
               </Link>
             </div>
@@ -286,7 +277,7 @@ export default function Checkout() {
         {!createdOrder && !loading && cartItems.length === 0 && !error && (
           <div className={styles.empty}>
             <p className={styles.status}>Your cart is empty.</p>
-            <Link className={styles.secondaryBtn} to="/">
+            <Link className={styles.secondaryBtn} to="/search">
               Browse books
             </Link>
           </div>
