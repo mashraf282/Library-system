@@ -22,7 +22,7 @@ export default function SearchBooks() {
   const initialQuery = searchParams.get('q') || ''
   const [query, setQuery] = useState(initialQuery)
   const [filters, setFilters] = useState({
-    author: searchParams.get('author') || '',
+    authors: searchParams.get('authors') || '',
     category: searchParams.get('category') || '',
     publisher: searchParams.get('publisher') || '',
   })
@@ -167,7 +167,7 @@ export default function SearchBooks() {
           </label>
           <label className={styles.field}>
             <span>Author</span>
-            <select name="author" value={filters.author} onChange={updateFilter}>
+            <select name="authors" value={filters.authors} onChange={updateFilter}>
               <option value="">All authors</option>
               {options.authors.map((item) => (
                 <option key={item.id ?? item.name} value={item.id ?? item.name}>
