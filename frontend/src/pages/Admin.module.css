@@ -1,0 +1,511 @@
+.columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 18px;
+}
+
+.equalColumns {
+  align-items: stretch;
+}
+
+.booksColumns {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+}
+
+.equalColumns > .panel {
+  display: flex;
+  flex-direction: column;
+}
+
+.equalColumns .pagination {
+  margin-top: auto;
+  padding-top: 18px;
+}
+
+.panel {
+  min-width: 0;
+  padding: 22px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg-secondary);
+}
+
+.sectionTitle {
+  margin: 0 0 16px;
+  font: 700 21px/1.2 Georgia, serif;
+}
+
+.listTitle {
+  margin: 24px 0 10px;
+  font-size: 15px;
+}
+
+.formGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  align-items: end;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  color: color-mix(in srgb, var(--text), transparent 15%);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.field input,
+.field select,
+.field textarea,
+.inlineForm input,
+.toolbar select,
+.listFilters select {
+  width: 100%;
+  min-height: 40px;
+  padding: 9px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 7px;
+  background: var(--bg-primary);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+}
+
+.field .checkboxRow {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+}
+
+.field .checkboxRow input {
+  width: 18px;
+  min-height: 0;
+  height: 18px;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--accent);
+}
+
+.field select[multiple] {
+  min-height: 100px;
+}
+
+.field textarea {
+  resize: vertical;
+}
+
+.field input:focus,
+.field select:focus,
+.field textarea:focus,
+.inlineForm input:focus,
+.toolbar select:focus,
+.listFilters select:focus {
+  outline: 2px solid color-mix(in srgb, var(--accent), transparent 25%);
+  outline-offset: 1px;
+}
+
+.primaryButton,
+.secondaryButton,
+.dangerButton {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  padding: 9px 14px;
+  border: 0;
+  border-radius: 7px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.primaryButton {
+  color: var(--bg-primary);
+  background: var(--accent);
+}
+
+.secondaryButton {
+  color: var(--text);
+  background: var(--bg-primary);
+  border: 1px solid var(--border-strong);
+}
+
+.dangerButton {
+  color: var(--danger);
+  background: transparent;
+  border: 1px solid var(--danger);
+}
+
+.primaryButton:hover:not(:disabled),
+.secondaryButton:hover:not(:disabled),
+.dangerButton:hover:not(:disabled) {
+  filter: brightness(.94);
+}
+
+.primaryButton:disabled,
+.secondaryButton:disabled,
+.dangerButton:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.inlineForm {
+  display: flex;
+  gap: 9px;
+  align-items: end;
+}
+
+.inlineForm input {
+  min-width: 0;
+}
+
+.resultList,
+.list,
+.chipList {
+  margin: 16px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.resultList li + li,
+.list li + li {
+  border-top: 1px solid var(--border);
+}
+
+.resultButton {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 2px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.resultButton:hover {
+  color: var(--accent);
+}
+
+.resultButton > span:first-child,
+.list li {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.list li {
+  padding: 10px 0;
+}
+
+.selectedResult {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.lowStock {
+  color: var(--danger);
+}
+
+.inactiveResult {
+  opacity: 0.5;
+}
+
+.listFooter {
+  margin-top: auto;
+}
+
+.legend {
+  margin-top: 14px;
+}
+
+.panelHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.panelHeader .sectionTitle {
+  margin: 0;
+}
+
+.listFilters {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.formSection {
+  grid-column: 1 / -1;
+  margin: 8px 0 -4px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+}
+
+.fullWidth {
+  grid-column: 1 / -1;
+}
+
+.resultButton > span:first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.resultTitle {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.titleText {
+  display: -webkit-box;
+  min-width: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.resultButton small {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  white-space: nowrap;
+}
+
+.resultButton small,
+.list li span,
+.muted,
+.helpText {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.formActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  grid-column: 1 / -1;
+}
+
+.helpText {
+  margin: 16px 0 0;
+  line-height: 1.5;
+}
+
+.error,
+.success {
+  margin: 0 0 16px;
+  padding: 11px 14px;
+  border-radius: 7px;
+}
+
+.error {
+  color: var(--danger);
+  border: 1px solid var(--danger);
+}
+
+.success {
+  color: var(--success);
+  border: 1px solid var(--success);
+}
+
+.chipList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chipList li {
+  padding: 7px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg-primary);
+  font-size: 13px;
+}
+
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.toolbar .field {
+  min-width: 150px;
+}
+
+.toolbar .inlineForm {
+  align-items: end;
+}
+
+.searchBar {
+  flex: 1;
+  max-width: 520px;
+}
+
+.toolbar select {
+  width: auto;
+  min-width: 150px;
+}
+
+.statGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 14px;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px 18px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-primary);
+}
+
+.statLabel {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.statValue {
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.tableWrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.table th,
+.table td {
+  padding: 12px 13px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.table th {
+  color: var(--text-muted);
+  background: color-mix(in srgb, var(--bg-primary), transparent 18%);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+}
+
+.table tr:last-child td {
+  border-bottom: 0;
+}
+
+.table td small {
+  display: block;
+  margin-top: 4px;
+  color: var(--text-muted);
+}
+
+.pendingBadge,
+.confirmedBadge,
+.inactiveBadge {
+  display: inline-block;
+  padding: 5px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+.pendingBadge {
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger), transparent 88%);
+}
+
+.confirmedBadge {
+  color: var(--success);
+  background: color-mix(in srgb, var(--success), transparent 88%);
+}
+
+.inactiveBadge {
+  flex-shrink: 0;
+  padding: 3px 7px;
+  vertical-align: middle;
+  color: var(--text-muted);
+  background: color-mix(in srgb, var(--text), transparent 88%);
+}
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.empty {
+  margin: 12px 0;
+  color: var(--text-muted);
+}
+
+.reportCaption {
+  margin: 16px 0;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+@media (max-width: 760px) {
+  .columns {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .panel {
+    padding: 17px;
+  }
+
+  .formGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .inlineForm {
+    flex-wrap: wrap;
+  }
+
+  .inlineForm .field {
+    flex: 1 1 180px;
+  }
+
+  .table th,
+  .table td {
+    padding: 10px;
+  }
+}

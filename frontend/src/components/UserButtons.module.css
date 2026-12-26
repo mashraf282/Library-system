@@ -1,0 +1,42 @@
+.group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.roleError {
+  color: var(--danger);
+  font-size: 11px;
+}
+
+.button {
+  display: inline-block;
+  padding: 8px 16px;
+  border-radius: 7px;
+  text-decoration: none;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.profile {
+  background-color: var(--bg-secondary);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+}
+
+.profile:hover {
+  background-color: color-mix(in srgb, var(--bg-secondary), black 8%);
+}
+
+.logout {
+  background-color: var(--danger);
+  color: var(--bg-primary);
+  border: 1px solid transparent;
+}
+
+.logout:hover {
+  background-color: color-mix(in srgb, var(--danger), black 15%);
+}

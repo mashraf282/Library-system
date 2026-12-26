@@ -1,0 +1,344 @@
+.page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  color: var(--text);
+}
+
+.container {
+  max-width: 720px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 48px 32px;
+  flex: 1;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.title {
+  margin: 0;
+  font-size: 36px;
+  font-family: Georgia, serif;
+  color: var(--text);
+}
+
+.status {
+  margin: 0;
+  font-size: 15px;
+  color: var(--text-muted);
+}
+
+.error,
+.success {
+  margin: 0 0 20px 0;
+  padding: 12px 16px;
+  border-radius: 7px;
+  font-size: 14px;
+  background-color: var(--bg-secondary);
+}
+
+.error {
+  color: var(--danger);
+  border: 1px solid var(--danger);
+}
+
+.success {
+  color: var(--text);
+  border: 1px solid var(--success);
+}
+
+.card {
+  padding: 28px;
+  border-radius: 12px;
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border);
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.identityCard {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.avatar {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background-color: var(--accent);
+  color: var(--bg-primary);
+  font: 700 26px Georgia, serif;
+}
+
+.identity {
+  flex: 1;
+  min-width: 0;
+}
+
+.name {
+  margin: 0;
+  font: 700 24px/1.2 Georgia, serif;
+  word-break: break-word;
+}
+
+.handle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 6px 0 0;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.roleBadge {
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent);
+  background-color: color-mix(in srgb, var(--accent), transparent 85%);
+}
+
+.memberSince {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.sectionTitle,
+.dangerTitle {
+  margin: 0 0 14px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.dangerTitle {
+  margin-bottom: 6px;
+  color: var(--danger);
+}
+
+.summaryCard {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.summaryCard .sectionTitle {
+  margin-bottom: 6px;
+}
+
+.summaryText {
+  margin: 0;
+  font-size: 15px;
+  color: var(--text);
+}
+
+.dangerCard {
+  border-color: color-mix(in srgb, var(--danger), transparent 55%);
+}
+
+.dangerCard .confirmBox {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.details {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.value {
+  margin: 0;
+  font-size: 15px;
+  color: var(--text);
+  word-break: break-word;
+}
+
+.input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border-radius: 7px;
+  font-size: 15px;
+  font-family: inherit;
+  background-color: var(--bg-primary);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+}
+
+.input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.input:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.textarea {
+  resize: vertical;
+}
+
+.actions,
+.confirmActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.actions {
+  margin-top: 24px;
+}
+
+
+.confirmBox {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px 20px;
+  border-radius: 10px;
+  background-color: var(--bg-secondary);
+  border: 1px solid color-mix(in srgb, var(--danger), transparent 45%);
+}
+
+.confirmText {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text);
+}
+
+.primaryBtn,
+.secondaryBtn,
+.dangerBtn,
+.dangerSolidBtn {
+  padding: 10px 20px;
+  border-radius: 7px;
+  font-size: 14px;
+  font-family: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.primaryBtn {
+  background-color: var(--accent);
+  color: var(--bg-primary);
+  border: none;
+}
+
+.primaryBtn:hover:not(:disabled) {
+  background-color: color-mix(in srgb, var(--accent), black 15%);
+}
+
+.secondaryBtn {
+  background-color: var(--bg-primary);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+}
+
+.secondaryBtn:hover:not(:disabled) {
+  background-color: color-mix(in srgb, var(--bg-primary), black 8%);
+}
+
+.dangerBtn {
+  background-color: transparent;
+  color: var(--danger);
+  border: 1px solid var(--danger);
+}
+
+.dangerBtn:hover:not(:disabled) {
+  background-color: color-mix(in srgb, var(--danger), transparent 88%);
+}
+
+.dangerSolidBtn {
+  background-color: var(--danger);
+  color: var(--bg-primary);
+  border: none;
+}
+
+.dangerSolidBtn:hover:not(:disabled) {
+  background-color: color-mix(in srgb, var(--danger), black 15%);
+}
+
+.primaryBtn:disabled,
+.secondaryBtn:disabled,
+.dangerBtn:disabled,
+.dangerSolidBtn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (max-width: 768px) {
+  .container {
+    padding: 32px 20px;
+  }
+
+  .title {
+    font-size: 28px;
+  }
+
+  .card {
+    padding: 20px;
+  }
+
+  .row {
+    grid-template-columns: 1fr;
+  }
+
+  .identityCard {
+    flex-wrap: wrap;
+  }
+}
+
+
+.secondaryBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  background-color: var(--bg-primary);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+}

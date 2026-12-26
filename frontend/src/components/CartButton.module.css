@@ -1,0 +1,27 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  border: none;
+  border-radius: 7px;
+  background-color: transparent;
+  cursor: pointer;
+}
+
+.button:hover {
+  background-color: var(--bg-secondary);
+}
+
+.icon {
+  width: 24px;
+  height: 24px;
+  display: block;
+  background-color: var(--text);
+  -webkit-mask: url('../assets/shopping-cart.png') no-repeat center / contain;
+  mask: url('../assets/shopping-cart.png') no-repeat center / contain;
+}
+
+.button:hover .icon {
+  background-color: var(--highlight);
+}
