@@ -69,41 +69,10 @@
   background-color: color-mix(in srgb, var(--bg-secondary), black 8%);
 }
 
-.heroPanel {
-  background-color: var(--bg-secondary);
-  border-radius: 16px;
-  padding: 24px;
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 14px;
-}
 
-.heroTile {
-  background-color: var(--bg-primary);
-  border-radius: 10px;
-  padding: 20px 16px;
-  border: 1px solid color-mix(in srgb, var(--text), transparent 88%);
-  color: var(--text);
-  text-decoration: none;
-}
 
-.heroTile:hover {
-  border-color: var(--highlight);
-}
 
-.heroTileTitle {
-  margin: 0 0 6px 0;
-  font-size: 15px;
-  font-weight: 700;
-  color: var(--text);
-}
 
-.heroTileText {
-  margin: 0;
-  font-size: 13px;
-  line-height: 1.4;
-  color: color-mix(in srgb, var(--text), transparent 25%);
-}
 
 .banner {
   padding: 18px 32px;
