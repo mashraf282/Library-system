@@ -5,9 +5,10 @@ import { defineConfig } from 'vite'
 export default defineConfig({
   plugins: [react()],
   server: {
+    watch: process.env.WATCH_POLLING === 'true' ? { usePolling: true } : undefined,
     proxy: {
       '/api': {
-        target: 'http://127.0.0.1:8000',
+        target: process.env.API_PROXY_TARGET || 'http://127.0.0.1:8000',
         changeOrigin: true,
       },
     },

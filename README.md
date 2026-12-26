@@ -8,6 +8,31 @@
 | Backend  | Django     |
 | Frontend | React      |
 
+## Running with Docker
+
+Docker runs the whole app: MySQL, the Django backend and the React frontend. From the repository root:
+
+```bash
+docker compose up -d --build   # build the images and start everything
+docker compose logs -f         # follow the logs (Ctrl+C stops following, not the app)
+docker compose down            # stop everything (data is kept)
+docker compose down -v         # stop everything and delete the database
+```
+
+| URL                            | What it is                        |
+| ------------------------------ | --------------------------------- |
+| http://localhost:5173          | The web app                       |
+| http://127.0.0.1:8000/api/docs | Interactive API docs (Swagger UI) |
+| http://127.0.0.1:8000/admin/   | Django admin                      |
+
+- The backend waits for MySQL to be healthy, then runs the migrations, which also load the demo data described in [DEMO.md](DEMO.md).
+- The `backend/` and `frontend/` folders are mounted into the containers, so code changes reload on their own.
+- After changing `requirements.txt` or `package.json`, rebuild with `docker compose up -d --build --renew-anon-volumes`.
+- On Windows or macOS, if the frontend doesn't reload when you save, set `WATCH_POLLING=true` in a `.env` file next to `docker-compose.yml`.
+- Docker uses ports 3306, 8000 and 5173. Stop any local MySQL, `runserver` or `npm run dev` first.
+
+To run the parts without Docker instead, see [backend/README.md](backend/README.md) and [frontend/README.md](frontend/README.md).
+
 ## Database Tables
 
 Django names tables `app_<model>`. `book_author` is the only one with a custom name. Every table has an auto-increment `id` primary key. Login tokens are stored in `authtoken_token`, which comes from DRF.

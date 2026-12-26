@@ -19,13 +19,15 @@ pip install -r requirements.txt
 The MySQL database runs in Docker, using `docker-compose.yml` in the repository root. Run these from the repository root:
 
 ```bash
-docker compose up -d      # start MySQL in the background
+docker compose up -d db   # start only MySQL in the background
 docker compose ps         # wait until the status shows "healthy"
 docker compose down       # stop it (data is kept)
 docker compose down -v    # stop it and delete all data
 ```
 
-It listens on `127.0.0.1:3306` with database `library`, user `root` and password `root`. To change these, set `DB_NAME`, `DB_PASSWORD` or `DB_PORT` in a `.env` file next to `docker-compose.yml`, and update `DATABASES` in `config/settings.py` to match.
+It listens on `127.0.0.1:3306` with database `library`, user `root` and password `root`. To change these, set `DB_NAME`, `DB_PASSWORD` or `DB_PORT` in a `.env` file next to `docker-compose.yml`. When running the backend outside Docker, set the same values as environment variables (`DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT`), which `config/settings.py` reads.
+
+To run the backend and frontend in Docker too, see [Running with Docker](../README.md#running-with-docker) in the main README.
 
 To open a SQL shell:
 

@@ -22,5 +22,39 @@ services:
       timeout: 3s
       retries: 20
 
+  backend:
+    build: ./backend
+    container_name: library-backend
+    restart: unless-stopped
+    environment:
+      DB_HOST: db
+      DB_PORT: "3306"
+      DB_NAME: ${DB_NAME:-library}
+      DB_USER: root
+      DB_PASSWORD: ${DB_PASSWORD:-root}
+      TZ: Africa/Cairo
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - ./backend:/app
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build: ./frontend
+    container_name: library-frontend
+    restart: unless-stopped
+    environment:
+      API_PROXY_TARGET: http://backend:8000
+      WATCH_POLLING: ${WATCH_POLLING:-false}
+    ports:
+      - "127.0.0.1:5173:5173"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    depends_on:
+      - backend
+
 volumes:
   mysql_data:
