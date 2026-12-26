@@ -1,16 +1,8 @@
 import { useEffect, useState } from 'react'
 import AdminPageLayout from '../components/AdminPageLayout'
-import { API_ROOT, getErrorMessage, getRequestError, readResponse } from '../api'
+import { API_ROOT, getErrorMessage, getRequestError, getResults, readResponse } from '../api'
 import { useAuth } from '../AuthContext'
 import styles from './Admin.module.css'
-
-const categories = [
-  { id: 1, name: 'Science' },
-  { id: 2, name: 'Art' },
-  { id: 3, name: 'Religion' },
-  { id: 4, name: 'History' },
-  { id: 5, name: 'Geography' },
-]
 
 function reportRows(data) {
   if (Array.isArray(data)) return data
@@ -56,7 +48,25 @@ export default function AdminReports() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
+  const [categories, setCategories] = useState([])
+
   useEffect(() => { document.title = 'Bookstore - Reports' }, [])
+
+  useEffect(() => {
+    let cancelled = false
+    async function loadCategories() {
+      try {
+        const response = await fetch(`${API_ROOT}/categories`)
+        const result = await readResponse(response)
+        if (!response.ok) throw new Error(getErrorMessage(result, 'Could not load categories.'))
+        if (!cancelled) setCategories(getResults(result))
+      } catch (loadError) {
+        if (!cancelled) setError(getRequestError(loadError, 'Could not load categories.'))
+      }
+    }
+    loadCategories()
+    return () => { cancelled = true }
+  }, [])
 
   async function fetchReport(event) {
     event.preventDefault()
