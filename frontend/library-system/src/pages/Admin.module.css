@@ -1,0 +1,343 @@
+.columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 18px;
+}
+
+.panel {
+  min-width: 0;
+  padding: 22px;
+  border: 1px solid color-mix(in srgb, var(--text), transparent 86%);
+  border-radius: 12px;
+  background: var(--bg-secondary);
+}
+
+.sectionTitle {
+  margin: 0 0 16px;
+  font: 700 21px/1.2 Georgia, serif;
+}
+
+.listTitle {
+  margin: 24px 0 10px;
+  font-size: 15px;
+}
+
+.formGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  align-items: end;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  color: color-mix(in srgb, var(--text), transparent 15%);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.field input,
+.field select,
+.field textarea,
+.inlineForm input {
+  width: 100%;
+  min-height: 40px;
+  padding: 9px 10px;
+  border: 1px solid color-mix(in srgb, var(--text), transparent 78%);
+  border-radius: 7px;
+  background: var(--bg-primary);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+}
+
+.field select[multiple] {
+  min-height: 100px;
+}
+
+.field textarea {
+  resize: vertical;
+}
+
+.field input:focus,
+.field select:focus,
+.field textarea:focus,
+.inlineForm input:focus {
+  outline: 2px solid color-mix(in srgb, var(--accent), transparent 25%);
+  outline-offset: 1px;
+}
+
+.primaryButton,
+.secondaryButton,
+.dangerButton {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  padding: 9px 14px;
+  border: 0;
+  border-radius: 7px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.primaryButton {
+  color: var(--bg-primary);
+  background: var(--accent);
+}
+
+.secondaryButton {
+  color: var(--text);
+  background: var(--bg-primary);
+  border: 1px solid color-mix(in srgb, var(--text), transparent 78%);
+}
+
+.dangerButton {
+  color: var(--danger);
+  background: transparent;
+  border: 1px solid var(--danger);
+}
+
+.primaryButton:hover:not(:disabled),
+.secondaryButton:hover:not(:disabled),
+.dangerButton:hover:not(:disabled) {
+  filter: brightness(.94);
+}
+
+.primaryButton:disabled,
+.secondaryButton:disabled,
+.dangerButton:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.inlineForm {
+  display: flex;
+  gap: 9px;
+  align-items: end;
+}
+
+.inlineForm input {
+  min-width: 0;
+}
+
+.resultList,
+.list,
+.chipList {
+  margin: 16px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.resultList li + li,
+.list li + li {
+  border-top: 1px solid color-mix(in srgb, var(--text), transparent 88%);
+}
+
+.resultButton {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 2px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.resultButton:hover {
+  color: var(--accent);
+}
+
+.resultButton span:first-child,
+.list li {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.resultButton small,
+.list li span,
+.muted,
+.helpText {
+  color: color-mix(in srgb, var(--text), transparent 30%);
+  font-size: 12px;
+}
+
+.formActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  grid-column: 1 / -1;
+}
+
+.helpText {
+  margin: 16px 0 0;
+  line-height: 1.5;
+}
+
+.error,
+.success {
+  margin: 0 0 16px;
+  padding: 11px 14px;
+  border-radius: 7px;
+}
+
+.error {
+  color: var(--danger);
+  border: 1px solid var(--danger);
+}
+
+.success {
+  color: var(--highlight);
+  border: 1px solid var(--highlight);
+}
+
+.chipList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chipList li {
+  padding: 7px 10px;
+  border: 1px solid color-mix(in srgb, var(--text), transparent 84%);
+  border-radius: 999px;
+  background: var(--bg-primary);
+  font-size: 13px;
+}
+
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.toolbar .field {
+  min-width: 150px;
+}
+
+.toolbar .inlineForm {
+  align-items: end;
+}
+
+.tableWrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid color-mix(in srgb, var(--text), transparent 87%);
+  border-radius: 8px;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.table th,
+.table td {
+  padding: 12px 13px;
+  border-bottom: 1px solid color-mix(in srgb, var(--text), transparent 88%);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.table th {
+  color: color-mix(in srgb, var(--text), transparent 25%);
+  background: color-mix(in srgb, var(--bg-primary), transparent 18%);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+}
+
+.table tr:last-child td {
+  border-bottom: 0;
+}
+
+.table td small {
+  display: block;
+  margin-top: 4px;
+  color: color-mix(in srgb, var(--text), transparent 35%);
+}
+
+.pendingBadge,
+.confirmedBadge {
+  display: inline-block;
+  padding: 5px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+.pendingBadge {
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger), transparent 88%);
+}
+
+.confirmedBadge {
+  color: var(--highlight);
+  background: color-mix(in srgb, var(--highlight), transparent 88%);
+}
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.empty {
+  margin: 12px 0;
+  color: color-mix(in srgb, var(--text), transparent 30%);
+}
+
+.reportCaption {
+  margin: 16px 0;
+  color: color-mix(in srgb, var(--text), transparent 30%);
+  font-size: 13px;
+}
+
+@media (max-width: 760px) {
+  .columns {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .panel {
+    padding: 17px;
+  }
+
+  .formGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .inlineForm {
+    flex-wrap: wrap;
+  }
+
+  .inlineForm .field {
+    flex: 1 1 180px;
+  }
+
+  .table th,
+  .table td {
+    padding: 10px;
+  }
+}

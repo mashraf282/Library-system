@@ -1,0 +1,32 @@
+:root {
+  --bg-primary: #F9F6F0;
+  --bg-secondary: #EAE2D6;
+  --text: #2C221E;
+  --accent: #3B6E73;
+  --highlight: #6B7E68;
+  --danger: #9E2A2B;
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --bg-primary: #1E221C;
+  --bg-secondary: #2B3028;
+  --text: #F4F5F0;
+  --accent: #4F8A78;
+  --highlight: #D99B4E;
+  --danger: #E06C6C;
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg-primary);
+  color: var(--text);
+  font-family: sans-serif;
+}

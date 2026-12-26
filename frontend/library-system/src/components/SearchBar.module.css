@@ -1,0 +1,29 @@
+.input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 12px;
+  font-size: 1rem;
+  border: 1px solid;
+  border-color: var(--text);
+  border-radius: 6px;
+  outline: none;
+  margin-right: 8px;
+}
+
+.input:focus {
+  border-color: var(--color-primary);
+}
+
+.button {
+  padding: 8px 16px;
+  font-size: 1rem;
+  color: var(--bg-secondary);
+  background-color: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.button:hover {
+  background-color: color-mix(in srgb, var(--accent), black 15%);
+}
