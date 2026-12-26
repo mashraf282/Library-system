@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../AuthContext'
 import NavBar from '../components/NavBar'
+import AuthField from '../components/AuthField'
 import { API_ROOT, getErrorMessage, getRequestError, readResponse } from '../api'
 import styles from './Login.module.css'
 
@@ -14,6 +15,7 @@ export default function Login() {
   const [usernameError, setUsernameError] = useState('')
   const [passwordError, setPasswordError] = useState('')
   const [serverError, setServerError] = useState('')
+  const [submitting, setSubmitting] = useState(false)
 
   useEffect(() => {
     document.title = 'Bookstore - Login'
@@ -44,6 +46,7 @@ export default function Login() {
       return
     }
 
+    setSubmitting(true)
     try {
       const response = await fetch(`${API_ROOT}/auth/login`, {
         method: 'POST',
@@ -72,52 +75,39 @@ export default function Login() {
       navigate('/')
     } catch (loginError) {
       setServerError(getRequestError(loginError))
+    } finally {
+      setSubmitting(false)
     }
   }
 
   return (
     <div className={styles.page}>
       <NavBar />
-      <form id="loginForm" className={styles.form} onSubmit={handleSubmit}>
-        <div className={styles.card}>
-        <label className={styles.label} htmlFor="username">Username:</label>
-        <input
-          className={styles.input}
-          type="text"
-          id="username"
-          name="username"
-          placeholder="Mohamed123"
-          value={username}
-          onChange={(event) => setUsername(event.target.value)}
-        />
-        {usernameError && (
-          <small className={styles.errorText} id="usernameError">{usernameError}</small>
-        )}
+      <main className={styles.main}>
+        <form id="loginForm" className={styles.card} onSubmit={handleSubmit} noValidate>
+          <header className={styles.cardHeader}>
+            <h1 className={styles.heading}>Welcome back</h1>
+            <p className={styles.subheading}>Log in to manage your cart and orders.</p>
+          </header>
 
-        <label className={styles.label} htmlFor="password">Password:</label>
-        <input
-          className={styles.input}
-          type="password"
-          id="password"
-          name="password"
-          value={password}
-          onChange={(event) => setPassword(event.target.value)}
-        />
-        {passwordError && (
-          <small className={styles.errorText} id="passwordError">{passwordError}</small>
-        )}
+          <AuthField id="username" label="Username" type="text" autoComplete="username"
+            value={username} error={usernameError}
+            onChange={(event) => setUsername(event.target.value)} />
+          <AuthField id="password" label="Password" type="password" autoComplete="current-password"
+            value={password} error={passwordError}
+            onChange={(event) => setPassword(event.target.value)} />
 
-        {serverError && (
-          <p className={styles.serverError} id="errorMessage">{serverError}</p>
-        )}
+          {serverError && <p className={styles.serverError} id="errorMessage" role="alert">{serverError}</p>}
 
-        <button className={styles.button} type="submit">Submit</button>
+          <button className={styles.button} type="submit" disabled={submitting}>
+            {submitting ? 'Logging in...' : 'Log in'}
+          </button>
 
-        <Link className={styles.link} to="/register">
-          Don&apos;t have an account? Click here to register
-        </Link>
-        </div>
-      </form>
+          <p className={styles.switch}>
+            Don&apos;t have an account? <Link className={styles.link} to="/register">Sign up</Link>
+          </p>
+        </form>
+      </main>
     </div>
   )
 }

@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import styles from './Login.module.css'
 import { useAuth } from '../AuthContext'
 import NavBar from '../components/NavBar'
+import AuthField from '../components/AuthField'
 import { API_ROOT, getErrorMessage, getRequestError, readResponse } from '../api'
 
 export default function Register() {
@@ -27,6 +28,7 @@ export default function Register() {
   const [shippingAddressError, setShippingAddressError] = useState('')
   const [phoneNumberError, setPhoneNumberError] = useState('')
   const [serverError, setServerError] = useState('')
+  const [submitting, setSubmitting] = useState(false)
 
   useEffect(() => {
     document.title = 'Bookstore - Register'
@@ -121,6 +123,7 @@ export default function Register() {
       return
     }
 
+    setSubmitting(true)
     try {
       const response = await fetch(`${API_ROOT}/auth/signup`, {
         method: 'POST',
@@ -171,137 +174,64 @@ export default function Register() {
       navigate('/')
     } catch (registrationError) {
       setServerError(getRequestError(registrationError))
+    } finally {
+      setSubmitting(false)
     }
   }
 
   return (
     <div className={styles.page}>
       <NavBar />
-      <form id="regForm" className={styles.form} onSubmit={handleSubmit}>
-        <div className={styles.card}>
-        <label className={styles.label} htmlFor="username">Username:</label>
-        {usernameError && (
-          <small className={styles.errorText} id="usernameError">{usernameError}</small>
-        )}
-        <input
-          className={styles.input}
-          type="text"
-          id="username"
-          name="username"
-          placeholder="Mohamed123"
-          value={username}
-          onChange={(event) => setUsername(event.target.value)}
-        />
+      <main className={styles.main}>
+        <form id="regForm" className={`${styles.card} ${styles.wideCard}`} onSubmit={handleSubmit} noValidate>
+          <header className={styles.cardHeader}>
+            <h1 className={styles.heading}>Create your account</h1>
+            <p className={styles.subheading}>Sign up to buy books and track your orders.</p>
+          </header>
 
-        <label className={styles.label} htmlFor="firstName">First Name:</label>
-        {firstNameError && (
-          <small className={styles.errorText} id="firstNameError">{firstNameError}</small>
-        )}
-        <input
-          className={styles.input}
-          type="text"
-          id="firstName"
-          name="firstName"
-          placeholder="Mohamed"
-          value={firstName}
-          onChange={(event) => setFirstName(event.target.value)}
-        />
+          <h2 className={styles.section}>Account</h2>
+          <AuthField id="username" label="Username" type="text" autoComplete="username"
+            value={username} error={usernameError}
+            onChange={(event) => setUsername(event.target.value)} />
+          <AuthField id="email" label="Email address" type="email" autoComplete="email"
+            placeholder="you@example.com" value={email} error={emailError}
+            onChange={(event) => setEmail(event.target.value)} />
+          <div className={styles.row}>
+            <AuthField id="password" label="Password" type="password" autoComplete="new-password"
+              value={password} error={passwordError} hint="At least 8 characters."
+              onChange={(event) => setPassword(event.target.value)} />
+            <AuthField id="confirmPassword" label="Confirm password" type="password" autoComplete="new-password"
+              value={confirmPassword} error={confirmPasswordError}
+              onChange={(event) => setConfirmPassword(event.target.value)} />
+          </div>
 
-        <label className={styles.label} htmlFor="lastName">Last Name:</label>
-        {lastNameError && (
-          <small className={styles.errorText} id="lastNameError">{lastNameError}</small>
-        )}
-        <input
-          className={styles.input}
-          type="text"
-          id="lastName"
-          name="lastName"
-          placeholder="Ashraf"
-          value={lastName}
-          onChange={(event) => setLastName(event.target.value)}
-        />
+          <h2 className={styles.section}>Contact</h2>
+          <div className={styles.row}>
+            <AuthField id="firstName" label="First name" type="text" autoComplete="given-name"
+              value={firstName} error={firstNameError}
+              onChange={(event) => setFirstName(event.target.value)} />
+            <AuthField id="lastName" label="Last name" type="text" autoComplete="family-name"
+              value={lastName} error={lastNameError}
+              onChange={(event) => setLastName(event.target.value)} />
+          </div>
+          <AuthField id="phoneNumber" label="Phone number" type="tel" autoComplete="tel"
+            placeholder="01012345678" value={phoneNumber} error={phoneNumberError}
+            onChange={(event) => setPhoneNumber(event.target.value)} />
+          <AuthField id="shippingAddress" label="Shipping address" type="text" autoComplete="street-address"
+            value={shippingAddress} error={shippingAddressError}
+            onChange={(event) => setShippingAddress(event.target.value)} />
 
-        <label className={styles.label} htmlFor="email">Email Address:</label>
-        {emailError && (
-          <small className={styles.errorText} id="emailError">{emailError}</small>
-        )}
-        <input
-          className={styles.input}
-          type="text"
-          id="email"
-          name="email"
-          placeholder="mohamed@gmail.com"
-          value={email}
-          onChange={(event) => setEmail(event.target.value)}
-        />
+          {serverError && <p className={styles.serverError} id="serverError" role="alert">{serverError}</p>}
 
-        <label className={styles.label} htmlFor="password">Password:</label>
-        {passwordError && (
-          <small className={styles.errorText} id="passwordError">{passwordError}</small>
-        )}
-        <input
-          className={styles.input}
-          type="password"
-          id="password"
-          name="password"
-          value={password}
-          onChange={(event) => setPassword(event.target.value)}
-        />
+          <button className={styles.button} type="submit" disabled={submitting}>
+            {submitting ? 'Creating account...' : 'Create account'}
+          </button>
 
-        <label className={styles.label} htmlFor="confirmPassword">Confirm Password:</label>
-        {confirmPasswordError && (
-          <small className={styles.errorText} id="confirmPasswordError">
-            {confirmPasswordError}
-          </small>
-        )}
-        <input
-          className={styles.input}
-          type="password"
-          id="confirmPassword"
-          name="confirmPassword"
-          value={confirmPassword}
-          onChange={(event) => setConfirmPassword(event.target.value)}
-        />
-
-        <label className={styles.label} htmlFor="shippingAddress">Shipping Address:</label>
-        {shippingAddressError && (
-          <small className={styles.errorText} id="shippingAddressError">
-            {shippingAddressError}
-          </small>
-        )}
-        <input
-          className={styles.input}
-          type="text"
-          id="shippingAddress"
-          name="shippingAddress"
-          value={shippingAddress}
-          onChange={(event) => setShippingAddress(event.target.value)}
-        />
-
-        <label className={styles.label} htmlFor="phoneNumber">Phone Number:</label>
-        {phoneNumberError && (
-          <small className={styles.errorText} id="phoneNumberError">{phoneNumberError}</small>
-        )}
-        <input
-          className={styles.input}
-          type="tel"
-          id="phoneNumber"
-          name="phoneNumber"
-          value={phoneNumber}
-          onChange={(event) => setPhoneNumber(event.target.value)}
-        />
-
-        {serverError && (
-          <p className={styles.serverError} id="serverError">{serverError}</p>
-        )}
-
-        <button className={styles.button} type="submit">Submit</button>
-
-        <Link className={styles.link} to="/login">
-          Already have an account? Log in here
-        </Link>
-        </div>
-      </form>
+          <p className={styles.switch}>
+            Already have an account? <Link className={styles.link} to="/login">Log in</Link>
+          </p>
+        </form>
+      </main>
     </div>
   )
 }

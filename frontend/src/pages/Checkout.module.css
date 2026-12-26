@@ -2,7 +2,6 @@
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background-color: var(--bg-primary);
   color: var(--text);
 }
 
@@ -36,7 +35,7 @@
 .status {
   margin: 0;
   font-size: 15px;
-  color: color-mix(in srgb, var(--text), transparent 25%);
+  color: var(--text-muted);
 }
 
 .error,
@@ -49,13 +48,13 @@
 }
 
 .error {
-  color: var(--highlight);
-  border: 1px solid var(--highlight);
+  color: var(--danger);
+  border: 1px solid var(--danger);
 }
 
 .success {
   color: var(--text);
-  border: 1px solid var(--accent);
+  border: 1px solid var(--success);
 }
 
 .empty {
@@ -66,7 +65,7 @@
   padding: 32px;
   border-radius: 12px;
   background-color: var(--bg-secondary);
-  border: 1px solid color-mix(in srgb, var(--text), transparent 85%);
+  border: 1px solid var(--border);
 }
 
 .layout {
@@ -80,7 +79,7 @@
   padding: 26px;
   border-radius: 12px;
   background-color: var(--bg-secondary);
-  border: 1px solid color-mix(in srgb, var(--text), transparent 85%);
+  border: 1px solid var(--border);
 }
 
 .sectionTitle {
@@ -105,7 +104,7 @@
 .label {
   font-size: 13px;
   font-weight: 700;
-  color: color-mix(in srgb, var(--text), transparent 25%);
+  color: var(--text-muted);
 }
 
 .input {
@@ -117,7 +116,7 @@
   font-family: inherit;
   background-color: var(--bg-primary);
   color: var(--text);
-  border: 1px solid color-mix(in srgb, var(--text), transparent 78%);
+  border: 1px solid var(--border-strong);
 }
 
 .input:focus {
@@ -150,7 +149,7 @@
   justify-content: space-between;
   gap: 16px;
   padding-bottom: 14px;
-  border-bottom: 1px solid color-mix(in srgb, var(--text), transparent 90%);
+  border-bottom: 1px solid var(--border);
 }
 
 .summaryInfo {
@@ -162,7 +161,7 @@
 
 .summaryMeta {
   font-size: 13px;
-  color: color-mix(in srgb, var(--text), transparent 30%);
+  color: var(--text-muted);
 }
 
 .summaryAmount {
@@ -187,7 +186,7 @@
 .orderCard {
   border-radius: 12px;
   background-color: var(--bg-secondary);
-  border: 1px solid color-mix(in srgb, var(--text), transparent 85%);
+  border: 1px solid var(--border);
   overflow: hidden;
 }
 
@@ -198,7 +197,7 @@
   flex-wrap: wrap;
   gap: 12px;
   padding: 18px 22px;
-  border-bottom: 1px solid color-mix(in srgb, var(--text), transparent 85%);
+  border-bottom: 1px solid var(--border);
 }
 
 .orderMeta {
@@ -217,7 +216,7 @@
 .orderDate {
   margin: 0;
   font-size: 13px;
-  color: color-mix(in srgb, var(--text), transparent 25%);
+  color: var(--text-muted);
 }
 
 .orderTotal {
@@ -228,7 +227,7 @@
 
 .totalLabel {
   font-size: 13px;
-  color: color-mix(in srgb, var(--text), transparent 25%);
+  color: var(--text-muted);
 }
 
 .totalValue {
@@ -255,8 +254,8 @@
 .itemsHeader {
   font-size: 12px;
   font-weight: 700;
-  color: color-mix(in srgb, var(--text), transparent 30%);
-  border-bottom: 1px solid color-mix(in srgb, var(--text), transparent 90%);
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border);
 }
 
 .itemsHeader > :nth-child(n + 2),
@@ -266,7 +265,7 @@
 }
 
 .itemRow + .itemRow {
-  border-top: 1px solid color-mix(in srgb, var(--text), transparent 90%);
+  border-top: 1px solid var(--border);
 }
 
 .bookInfo {
@@ -284,7 +283,7 @@
 
 .bookIsbn {
   font-size: 12px;
-  color: color-mix(in srgb, var(--text), transparent 30%);
+  color: var(--text-muted);
 }
 
 .itemCell {
@@ -299,7 +298,7 @@
 
 .mobileLabel {
   display: none;
-  color: color-mix(in srgb, var(--text), transparent 30%);
+  color: var(--text-muted);
 }
 
 .confirmActions {
@@ -336,7 +335,7 @@
 .secondaryBtn {
   background-color: var(--bg-primary);
   color: var(--text);
-  border: 1px solid color-mix(in srgb, var(--text), transparent 78%);
+  border: 1px solid var(--border-strong);
 }
 
 .secondaryBtn:hover:not(:disabled) {

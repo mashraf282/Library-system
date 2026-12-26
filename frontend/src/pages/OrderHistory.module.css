@@ -2,7 +2,6 @@
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background-color: var(--bg-primary);
   color: var(--text);
 }
 
@@ -34,7 +33,7 @@
 .count {
   margin: 6px 0 0 0;
   font-size: 14px;
-  color: color-mix(in srgb, var(--text), transparent 25%);
+  color: var(--text-muted);
 }
 
 
@@ -48,7 +47,7 @@
   margin-bottom: 24px;
   border-radius: 12px;
   background-color: var(--bg-secondary);
-  border: 1px solid color-mix(in srgb, var(--text), transparent 85%);
+  border: 1px solid var(--border);
 }
 
 .filterGroup {
@@ -61,7 +60,7 @@
 .label {
   font-size: 12px;
   font-weight: 700;
-  color: color-mix(in srgb, var(--text), transparent 25%);
+  color: var(--text-muted);
 }
 
 .input {
@@ -73,7 +72,7 @@
   font-family: inherit;
   background-color: var(--bg-primary);
   color: var(--text);
-  border: 1px solid color-mix(in srgb, var(--text), transparent 78%);
+  border: 1px solid var(--border-strong);
 }
 
 .input:focus {
@@ -89,7 +88,7 @@
 .status {
   margin: 0;
   font-size: 15px;
-  color: color-mix(in srgb, var(--text), transparent 25%);
+  color: var(--text-muted);
 }
 
 .error {
@@ -97,9 +96,9 @@
   padding: 12px 16px;
   border-radius: 7px;
   font-size: 14px;
-  color: var(--highlight);
+  color: var(--danger);
   background-color: var(--bg-secondary);
-  border: 1px solid var(--highlight);
+  border: 1px solid var(--danger);
 }
 
 .empty {
@@ -110,7 +109,7 @@
   padding: 32px;
   border-radius: 12px;
   background-color: var(--bg-secondary);
-  border: 1px solid color-mix(in srgb, var(--text), transparent 85%);
+  border: 1px solid var(--border);
 }
 
 .orderList {
@@ -125,7 +124,7 @@
 .orderCard {
   border-radius: 12px;
   background-color: var(--bg-secondary);
-  border: 1px solid color-mix(in srgb, var(--text), transparent 85%);
+  border: 1px solid var(--border);
   overflow: hidden;
 }
 
@@ -136,7 +135,7 @@
   flex-wrap: wrap;
   gap: 12px;
   padding: 18px 22px;
-  border-bottom: 1px solid color-mix(in srgb, var(--text), transparent 85%);
+  border-bottom: 1px solid var(--border);
 }
 
 .orderMeta {
@@ -155,7 +154,7 @@
 .orderDate {
   margin: 0;
   font-size: 13px;
-  color: color-mix(in srgb, var(--text), transparent 25%);
+  color: var(--text-muted);
 }
 
 .orderTotal {
@@ -166,7 +165,7 @@
 
 .totalLabel {
   font-size: 13px;
-  color: color-mix(in srgb, var(--text), transparent 25%);
+  color: var(--text-muted);
 }
 
 .totalValue {
@@ -193,8 +192,8 @@
 .itemsHeader {
   font-size: 12px;
   font-weight: 700;
-  color: color-mix(in srgb, var(--text), transparent 30%);
-  border-bottom: 1px solid color-mix(in srgb, var(--text), transparent 90%);
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border);
 }
 
 .itemsHeader > :nth-child(n + 2),
@@ -204,7 +203,7 @@
 }
 
 .itemRow + .itemRow {
-  border-top: 1px solid color-mix(in srgb, var(--text), transparent 90%);
+  border-top: 1px solid var(--border);
 }
 
 .bookInfo {
@@ -222,7 +221,7 @@
 
 .bookIsbn {
   font-size: 12px;
-  color: color-mix(in srgb, var(--text), transparent 30%);
+  color: var(--text-muted);
 }
 
 .itemCell {
@@ -245,7 +244,7 @@
 
 .mobileLabel {
   display: none;
-  color: color-mix(in srgb, var(--text), transparent 30%);
+  color: var(--text-muted);
 }
 
 .pagination {
@@ -259,7 +258,7 @@
 .pageNumber {
   font-size: 14px;
   font-weight: 700;
-  color: color-mix(in srgb, var(--text), transparent 20%);
+  color: var(--text-muted);
 }
 
 .primaryBtn,
@@ -289,7 +288,7 @@
 .secondaryBtn {
   background-color: var(--bg-primary);
   color: var(--text);
-  border: 1px solid color-mix(in srgb, var(--text), transparent 78%);
+  border: 1px solid var(--border-strong);
 }
 
 .secondaryBtn:hover:not(:disabled) {

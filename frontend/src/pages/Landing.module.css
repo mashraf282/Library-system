@@ -2,7 +2,6 @@
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background-color: var(--bg-primary);
   color: var(--text);
 }
 
@@ -31,7 +30,7 @@
   font-size: 16px;
   line-height: 1.6;
   max-width: 460px;
-  color: color-mix(in srgb, var(--text), transparent 20%);
+  color: var(--text-muted);
 }
 
 .heroActions {
@@ -62,7 +61,7 @@
 .secondaryBtn {
   background-color: var(--bg-secondary);
   color: var(--text);
-  border: 1px solid color-mix(in srgb, var(--text), transparent 78%);
+  border: 1px solid var(--border-strong);
 }
 
 .secondaryBtn:hover {

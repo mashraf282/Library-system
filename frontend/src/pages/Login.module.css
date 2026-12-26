@@ -2,94 +2,176 @@
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background-color: var(--bg-primary);
-}
-
-.form {
-  display: grid;
-  place-items: center;
-  flex: 1;
-  padding: 24px 16px;
-  box-sizing: border-box;
-  font-family: sans-serif;
-  background-color: var(--bg-primary);
   color: var(--text);
 }
 
+.main {
+  display: grid;
+  place-items: center;
+  flex: 1;
+  padding: 48px 16px;
+}
+
 .card {
-  background-color: var(--bg-secondary);
-  padding: 16px;
-  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
   width: 100%;
-  max-width: 340px;
-  box-sizing: border-box;
+  max-width: 400px;
+  padding: 32px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background-color: var(--bg-secondary);
+  box-shadow: 0 18px 40px -24px color-mix(in srgb, var(--text), transparent 55%);
+}
+
+.wideCard {
+  max-width: 560px;
+}
+
+.cardHeader {
+  margin-bottom: 4px;
+  text-align: center;
+}
+
+.heading {
+  margin: 0;
+  font: 700 28px/1.2 Georgia, serif;
+}
+
+.subheading {
+  margin: 8px 0 0;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.section {
+  margin: 8px 0 -4px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
 }
 
 .label {
-  display: block;
-  margin-bottom: 4px;
+  font-size: 13px;
+  font-weight: 700;
   color: var(--text);
 }
 
 .input {
-  margin-bottom: 10px;
   width: 100%;
-  box-sizing: border-box;
-  padding: 6px 8px;
+  min-height: 42px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
   background-color: var(--bg-primary);
   color: var(--text);
-  border: 1px solid color-mix(in srgb, var(--text), transparent 75%);
-  border-radius: 4px;
+  font: inherit;
+  font-size: 15px;
 }
 
 .input::placeholder {
-  color: color-mix(in srgb, var(--text), transparent 45%);
+  color: color-mix(in srgb, var(--text), transparent 55%);
 }
 
 .input:focus {
-  outline: 2px solid var(--highlight);
+  outline: 2px solid color-mix(in srgb, var(--accent), transparent 25%);
   outline-offset: 1px;
+  border-color: var(--accent);
+}
+
+.inputError {
+  border-color: var(--danger);
+}
+
+.inputError:focus {
+  outline-color: color-mix(in srgb, var(--danger), transparent 35%);
+  border-color: var(--danger);
+}
+
+.errorText {
+  font-size: 12px;
+  color: var(--danger);
+}
+
+.hint {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.serverError {
+  margin: 0;
+  padding: 11px 14px;
+  border: 1px solid var(--danger);
+  border-radius: 8px;
+  background-color: color-mix(in srgb, var(--danger), transparent 92%);
+  color: var(--danger);
+  font-size: 14px;
 }
 
 .button {
-  display: block;
-  margin-bottom: 15px;
-  width: 100%;
-  box-sizing: border-box;
+  min-height: 44px;
+  margin-top: 4px;
+  padding: 10px 16px;
   border: none;
-  border-radius: 6px;
+  border-radius: 8px;
   background-color: var(--accent);
   color: var(--bg-primary);
-  padding: 8px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
   cursor: pointer;
 }
 
-.button:hover {
+.button:hover:not(:disabled) {
   background-color: color-mix(in srgb, var(--accent), black 15%);
 }
 
-.link {
-  text-decoration: none;
-  display: block;
+.button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.switch {
+  margin: 0;
   text-align: center;
-  margin-top: 5px;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.link {
   color: var(--accent);
+  font-weight: 700;
+  text-decoration: none;
 }
 
 .link:hover {
   text-decoration: underline;
 }
 
-.serverError {
-  color: var(--danger, #9E2A2B);
-  text-align: center;
-  margin: 10px 0 15px 0;
-  font-size: 14px;
-}
+@media (max-width: 560px) {
+  .card {
+    padding: 24px 20px;
+  }
 
-.errorText {
-  display: block;
-  color: var(--danger, #9E2A2B);
-  font-size: 12px;
-  margin-bottom: 5px;
+  .row {
+    grid-template-columns: 1fr;
+  }
 }

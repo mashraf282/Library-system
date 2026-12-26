@@ -13,7 +13,7 @@
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: color-mix(in srgb, var(--text), transparent 35%);
+  color: var(--text-muted);
 }
 
 .shelf {
@@ -123,7 +123,7 @@
 .empty {
   margin: 0;
   font-size: 14px;
-  color: color-mix(in srgb, var(--text), transparent 30%);
+  color: var(--text-muted);
 }
 
 .browse {

@@ -1,7 +1,7 @@
 .error {
   margin: 0;
   font-size: 15px;
-  color: color-mix(in srgb, var(--text), transparent 25%);
+  color: var(--text-muted);
 }
 
 .error {
@@ -9,9 +9,9 @@
   padding: 12px 16px;
   border-radius: 7px;
   font-size: 14px;
-  color: var(--highlight);
+  color: var(--danger);
   background-color: var(--bg-secondary);
-  border: 1px solid var(--highlight);
+  border: 1px solid var(--danger);
 }
 
 
@@ -45,7 +45,7 @@
   font-size: 16px;
   line-height: 1.6;
   max-width: 440px;
-  color: color-mix(in srgb, var(--text), transparent 20%);
+  color: var(--text-muted);
 }
 
 .actions {
@@ -79,7 +79,7 @@
 .secondaryBtn {
   background-color: var(--bg-secondary);
   color: var(--text);
-  border: 1px solid color-mix(in srgb, var(--text), transparent 78%);
+  border: 1px solid var(--border-strong);
 }
 
 .secondaryBtn:hover {

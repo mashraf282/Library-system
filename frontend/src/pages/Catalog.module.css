@@ -1,7 +1,6 @@
 .page {
   min-height: 100vh;
   color: var(--text);
-  background: var(--bg-primary);
 }
 
 .container {
@@ -34,7 +33,7 @@
 }
 
 .query {
-  color: color-mix(in srgb, var(--text), transparent 25%);
+  color: var(--text-muted);
 }
 
 .searchPanel {
@@ -43,7 +42,7 @@
   gap: 16px;
   padding: 18px;
   margin-bottom: 24px;
-  border: 1px solid color-mix(in srgb, var(--text), transparent 86%);
+  border: 1px solid var(--border);
   border-radius: 12px;
   background: var(--bg-secondary);
 }
@@ -58,7 +57,7 @@
   min-width: 0;
   min-height: 44px;
   padding: 10px 14px;
-  border: 1px solid color-mix(in srgb, var(--text), transparent 78%);
+  border: 1px solid var(--border-strong);
   border-radius: 7px;
   background: var(--bg-primary);
   color: var(--text);
@@ -95,7 +94,7 @@
   width: 100%;
   min-height: 40px;
   padding: 9px 10px;
-  border: 1px solid color-mix(in srgb, var(--text), transparent 78%);
+  border: 1px solid var(--border-strong);
   border-radius: 7px;
   background: var(--bg-primary);
   color: var(--text);
@@ -131,7 +130,7 @@
 }
 
 .secondaryButton {
-  border: 1px solid color-mix(in srgb, var(--text), transparent 78%);
+  border: 1px solid var(--border-strong);
   background: var(--bg-primary);
   color: var(--text);
 }
@@ -155,7 +154,7 @@
 .bookCard,
 .empty {
   padding: 20px;
-  border: 1px solid color-mix(in srgb, var(--text), transparent 86%);
+  border: 1px solid var(--border);
   border-radius: 12px;
   background: var(--bg-secondary);
 }
@@ -189,7 +188,7 @@
 }
 
 .available {
-  color: var(--highlight);
+  color: var(--success);
 }
 
 .unavailable {
@@ -204,7 +203,7 @@
 .bookMeta,
 .bookIsbn {
   margin: 0 0 6px;
-  color: color-mix(in srgb, var(--text), transparent 25%);
+  color: var(--text-muted);
   font-size: 13px;
 }
 
@@ -241,13 +240,13 @@
 
 .empty p {
   margin: 0;
-  color: color-mix(in srgb, var(--text), transparent 25%);
+  color: var(--text-muted);
 }
 
 .detailCard {
   margin-top: 20px;
   padding: clamp(20px, 5vw, 42px);
-  border: 1px solid color-mix(in srgb, var(--text), transparent 86%);
+  border: 1px solid var(--border);
   border-radius: 14px;
   background: var(--bg-secondary);
 }
@@ -261,17 +260,17 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0 30px;
   margin: 28px 0;
-  border-top: 1px solid color-mix(in srgb, var(--text), transparent 86%);
+  border-top: 1px solid var(--border);
 }
 
 .detailGrid div {
   padding: 14px 0;
-  border-bottom: 1px solid color-mix(in srgb, var(--text), transparent 86%);
+  border-bottom: 1px solid var(--border);
 }
 
 .detailGrid dt {
   margin-bottom: 5px;
-  color: color-mix(in srgb, var(--text), transparent 35%);
+  color: var(--text-muted);
   font-size: 12px;
   font-weight: 700;
   text-transform: uppercase;
@@ -300,9 +299,9 @@
 
 .success {
   padding: 11px 14px;
-  border: 1px solid var(--highlight);
+  border: 1px solid var(--success);
   border-radius: 7px;
-  color: var(--highlight);
+  color: var(--success);
 }
 
 .pagination {

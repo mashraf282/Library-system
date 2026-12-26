@@ -26,7 +26,7 @@
 .panel {
   min-width: 0;
   padding: 22px;
-  border: 1px solid color-mix(in srgb, var(--text), transparent 86%);
+  border: 1px solid var(--border);
   border-radius: 12px;
   background: var(--bg-secondary);
 }
@@ -67,7 +67,7 @@
   width: 100%;
   min-height: 40px;
   padding: 9px 10px;
-  border: 1px solid color-mix(in srgb, var(--text), transparent 78%);
+  border: 1px solid var(--border-strong);
   border-radius: 7px;
   background: var(--bg-primary);
   color: var(--text);
@@ -134,7 +134,7 @@
 .secondaryButton {
   color: var(--text);
   background: var(--bg-primary);
-  border: 1px solid color-mix(in srgb, var(--text), transparent 78%);
+  border: 1px solid var(--border-strong);
 }
 
 .dangerButton {
@@ -176,7 +176,7 @@
 
 .resultList li + li,
 .list li + li {
-  border-top: 1px solid color-mix(in srgb, var(--text), transparent 88%);
+  border-top: 1px solid var(--border);
 }
 
 .resultButton {
@@ -251,7 +251,7 @@
   grid-column: 1 / -1;
   margin: 8px 0 -4px;
   padding-bottom: 6px;
-  border-bottom: 1px solid color-mix(in srgb, var(--text), transparent 88%);
+  border-bottom: 1px solid var(--border);
   font-size: 14px;
 }
 
@@ -290,7 +290,7 @@
 .list li span,
 .muted,
 .helpText {
-  color: color-mix(in srgb, var(--text), transparent 30%);
+  color: var(--text-muted);
   font-size: 12px;
 }
 
@@ -319,8 +319,8 @@
 }
 
 .success {
-  color: var(--highlight);
-  border: 1px solid var(--highlight);
+  color: var(--success);
+  border: 1px solid var(--success);
 }
 
 .chipList {
@@ -331,7 +331,7 @@
 
 .chipList li {
   padding: 7px 10px;
-  border: 1px solid color-mix(in srgb, var(--text), transparent 84%);
+  border: 1px solid var(--border);
   border-radius: 999px;
   background: var(--bg-primary);
   font-size: 13px;
@@ -375,7 +375,7 @@
   flex-direction: column;
   gap: 6px;
   padding: 16px 18px;
-  border: 1px solid color-mix(in srgb, var(--text), transparent 87%);
+  border: 1px solid var(--border);
   border-radius: 10px;
   background: var(--bg-primary);
 }
@@ -385,7 +385,7 @@
   font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: color-mix(in srgb, var(--text), transparent 35%);
+  color: var(--text-muted);
 }
 
 .statValue {
@@ -397,7 +397,7 @@
 .tableWrap {
   width: 100%;
   overflow-x: auto;
-  border: 1px solid color-mix(in srgb, var(--text), transparent 87%);
+  border: 1px solid var(--border);
   border-radius: 8px;
 }
 
@@ -410,13 +410,13 @@
 .table th,
 .table td {
   padding: 12px 13px;
-  border-bottom: 1px solid color-mix(in srgb, var(--text), transparent 88%);
+  border-bottom: 1px solid var(--border);
   text-align: left;
   vertical-align: middle;
 }
 
 .table th {
-  color: color-mix(in srgb, var(--text), transparent 25%);
+  color: var(--text-muted);
   background: color-mix(in srgb, var(--bg-primary), transparent 18%);
   font-size: 11px;
   text-transform: uppercase;
@@ -430,7 +430,7 @@
 .table td small {
   display: block;
   margin-top: 4px;
-  color: color-mix(in srgb, var(--text), transparent 35%);
+  color: var(--text-muted);
 }
 
 .pendingBadge,
@@ -450,15 +450,15 @@
 }
 
 .confirmedBadge {
-  color: var(--highlight);
-  background: color-mix(in srgb, var(--highlight), transparent 88%);
+  color: var(--success);
+  background: color-mix(in srgb, var(--success), transparent 88%);
 }
 
 .inactiveBadge {
   flex-shrink: 0;
   padding: 3px 7px;
   vertical-align: middle;
-  color: color-mix(in srgb, var(--text), transparent 25%);
+  color: var(--text-muted);
   background: color-mix(in srgb, var(--text), transparent 88%);
 }
 
@@ -472,12 +472,12 @@
 
 .empty {
   margin: 12px 0;
-  color: color-mix(in srgb, var(--text), transparent 30%);
+  color: var(--text-muted);
 }
 
 .reportCaption {
   margin: 16px 0;
-  color: color-mix(in srgb, var(--text), transparent 30%);
+  color: var(--text-muted);
   font-size: 13px;
 }
 

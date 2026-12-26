@@ -2,7 +2,6 @@
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background-color: var(--bg-primary);
   color: var(--text);
 }
 
@@ -32,7 +31,7 @@
 .status {
   margin: 0;
   font-size: 15px;
-  color: color-mix(in srgb, var(--text), transparent 25%);
+  color: var(--text-muted);
 }
 
 .error,
@@ -45,20 +44,20 @@
 }
 
 .error {
-  color: var(--highlight);
-  border: 1px solid var(--highlight);
+  color: var(--danger);
+  border: 1px solid var(--danger);
 }
 
 .success {
   color: var(--text);
-  border: 1px solid var(--accent);
+  border: 1px solid var(--success);
 }
 
 .card {
   padding: 28px;
   border-radius: 12px;
   background-color: var(--bg-secondary);
-  border: 1px solid color-mix(in srgb, var(--text), transparent 85%);
+  border: 1px solid var(--border);
 }
 
 .stack {
@@ -104,7 +103,7 @@
   gap: 10px;
   margin: 6px 0 0;
   font-size: 14px;
-  color: color-mix(in srgb, var(--text), transparent 25%);
+  color: var(--text-muted);
 }
 
 .roleBadge {
@@ -119,7 +118,7 @@
 .memberSince {
   margin: 6px 0 0;
   font-size: 13px;
-  color: color-mix(in srgb, var(--text), transparent 35%);
+  color: var(--text-muted);
 }
 
 .sectionTitle,
@@ -129,12 +128,12 @@
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: color-mix(in srgb, var(--text), transparent 30%);
+  color: var(--text-muted);
 }
 
 .dangerTitle {
   margin-bottom: 6px;
-  color: #d64545;
+  color: var(--danger);
 }
 
 .summaryCard {
@@ -156,7 +155,7 @@
 }
 
 .dangerCard {
-  border-color: color-mix(in srgb, #d64545, transparent 55%);
+  border-color: color-mix(in srgb, var(--danger), transparent 55%);
 }
 
 .dangerCard .confirmBox {
@@ -187,7 +186,7 @@
 .label {
   font-size: 13px;
   font-weight: 700;
-  color: color-mix(in srgb, var(--text), transparent 25%);
+  color: var(--text-muted);
 }
 
 .value {
@@ -206,7 +205,7 @@
   font-family: inherit;
   background-color: var(--bg-primary);
   color: var(--text);
-  border: 1px solid color-mix(in srgb, var(--text), transparent 78%);
+  border: 1px solid var(--border-strong);
 }
 
 .input:focus {
@@ -242,7 +241,7 @@
   padding: 18px 20px;
   border-radius: 10px;
   background-color: var(--bg-secondary);
-  border: 1px solid color-mix(in srgb, #d64545, transparent 45%);
+  border: 1px solid color-mix(in srgb, var(--danger), transparent 45%);
 }
 
 .confirmText {
@@ -276,7 +275,7 @@
 .secondaryBtn {
   background-color: var(--bg-primary);
   color: var(--text);
-  border: 1px solid color-mix(in srgb, var(--text), transparent 78%);
+  border: 1px solid var(--border-strong);
 }
 
 .secondaryBtn:hover:not(:disabled) {
@@ -285,22 +284,22 @@
 
 .dangerBtn {
   background-color: transparent;
-  color: #d64545;
-  border: 1px solid #d64545;
+  color: var(--danger);
+  border: 1px solid var(--danger);
 }
 
 .dangerBtn:hover:not(:disabled) {
-  background-color: color-mix(in srgb, #d64545, transparent 88%);
+  background-color: color-mix(in srgb, var(--danger), transparent 88%);
 }
 
 .dangerSolidBtn {
-  background-color: #d64545;
-  color: #ffffff;
+  background-color: var(--danger);
+  color: var(--bg-primary);
   border: none;
 }
 
 .dangerSolidBtn:hover:not(:disabled) {
-  background-color: color-mix(in srgb, #d64545, black 15%);
+  background-color: color-mix(in srgb, var(--danger), black 15%);
 }
 
 .primaryBtn:disabled,
@@ -341,5 +340,5 @@
   text-decoration: none;
   background-color: var(--bg-primary);
   color: var(--text);
-  border: 1px solid color-mix(in srgb, var(--text), transparent 78%);
+  border: 1px solid var(--border-strong);
 }

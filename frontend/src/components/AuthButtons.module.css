@@ -16,7 +16,7 @@
 .login {
   background-color: var(--bg-secondary);
   color: var(--text);
-  border: 1px solid color-mix(in srgb, var(--text), transparent 75%);
+  border: 1px solid var(--border-strong);
 }
 
 .login:hover {
