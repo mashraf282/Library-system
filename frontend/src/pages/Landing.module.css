@@ -73,23 +73,54 @@
 
 
 
-.banner {
-  padding: 18px 32px;
-  text-align: center;
-  font-size: 14px;
-  background-color: var(--accent);
-  color: var(--bg-primary);
+.guestCard {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  max-width: 520px;
+  margin-top: 20px;
+  padding: 16px 18px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background-color: var(--bg-secondary);
 }
 
-.bannerLink {
-  margin-left: 8px;
-  color: var(--highlight);
+.guestText {
+  flex: 1 1 220px;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text);
+}
+
+.guestActions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.guestPrimary {
+  padding: 8px 16px;
+  border-radius: 7px;
+  background-color: var(--accent);
+  color: var(--bg-primary);
+  font-size: 14px;
   font-weight: 700;
   text-decoration: none;
 }
 
-.bannerLink:hover {
+.guestPrimary:hover {
+  background-color: color-mix(in srgb, var(--accent), black 15%);
+}
+
+.guestLink {
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 700;
   text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 @media (max-width: 768px) {

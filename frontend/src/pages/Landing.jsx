@@ -34,21 +34,24 @@ export default function Landing() {
             track past purchases from one account.
           </p>
           <div className={styles.heroActions}>
-              <SearchBar onSearch={handleSearch} />
+            <SearchBar onSearch={handleSearch} />
           </div>
+          {!token && (
+            <div className={styles.guestCard}>
+              <p className={styles.guestText}>
+                Browse the catalog freely. Create an account to buy books and track your orders.
+              </p>
+              <div className={styles.guestActions}>
+                <Link className={styles.guestPrimary} to="/register">Sign up</Link>
+                <Link className={styles.guestLink} to="/login">Log in</Link>
+              </div>
+            </div>
+          )}
         </div>
 
         <BookShelf />
       </main>
 
-      {!token && (
-        <footer className={styles.banner}>
-          Browse the catalog freely. Sign in or create an account to purchase books.
-          <Link className={styles.bannerLink} to="/register">
-            Sign up
-          </Link>
-        </footer>
-      )}
     </div>
   )
 }
