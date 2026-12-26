@@ -61,6 +61,110 @@
   border: 1px solid color-mix(in srgb, var(--text), transparent 85%);
 }
 
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.identityCard {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.avatar {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background-color: var(--accent);
+  color: var(--bg-primary);
+  font: 700 26px Georgia, serif;
+}
+
+.identity {
+  flex: 1;
+  min-width: 0;
+}
+
+.name {
+  margin: 0;
+  font: 700 24px/1.2 Georgia, serif;
+  word-break: break-word;
+}
+
+.handle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 6px 0 0;
+  font-size: 14px;
+  color: color-mix(in srgb, var(--text), transparent 25%);
+}
+
+.roleBadge {
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent);
+  background-color: color-mix(in srgb, var(--accent), transparent 85%);
+}
+
+.memberSince {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: color-mix(in srgb, var(--text), transparent 35%);
+}
+
+.sectionTitle,
+.dangerTitle {
+  margin: 0 0 14px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--text), transparent 30%);
+}
+
+.dangerTitle {
+  margin-bottom: 6px;
+  color: #d64545;
+}
+
+.summaryCard {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.summaryCard .sectionTitle {
+  margin-bottom: 6px;
+}
+
+.summaryText {
+  margin: 0;
+  font-size: 15px;
+  color: var(--text);
+}
+
+.dangerCard {
+  border-color: color-mix(in srgb, #d64545, transparent 55%);
+}
+
+.dangerCard .confirmBox {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
 .details {
   margin: 0;
   display: flex;
@@ -130,11 +234,6 @@
   margin-top: 24px;
 }
 
-.dangerSection {
-  margin-top: 24px;
-  padding-top: 20px;
-  border-top: 1px solid color-mix(in srgb, var(--text), transparent 85%);
-}
 
 .confirmBox {
   display: flex;
@@ -228,15 +327,12 @@
   .row {
     grid-template-columns: 1fr;
   }
+
+  .identityCard {
+    flex-wrap: wrap;
+  }
 }
 
-.bottomActions {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 12px;
-}
 
 .secondaryBtn {
   display: inline-flex;

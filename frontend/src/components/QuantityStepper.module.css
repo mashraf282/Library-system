@@ -1,0 +1,65 @@
+.stepper {
+  --stepper-size: 30px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.large {
+  --stepper-size: 40px;
+  gap: 8px;
+}
+
+.button {
+  width: var(--stepper-size);
+  height: var(--stepper-size);
+  border-radius: 6px;
+  font-size: 16px;
+  line-height: 1;
+  background-color: var(--bg-primary);
+  color: var(--text);
+  border: 1px solid color-mix(in srgb, var(--text), transparent 78%);
+  cursor: pointer;
+}
+
+.button:hover:not(:disabled) {
+  background-color: color-mix(in srgb, var(--bg-primary), black 8%);
+  border-color: var(--highlight);
+}
+
+.button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.input {
+  width: 52px;
+  height: var(--stepper-size);
+  box-sizing: border-box;
+  padding: 0 4px;
+  border-radius: 6px;
+  border: 1px solid color-mix(in srgb, var(--text), transparent 78%);
+  background-color: var(--bg-primary);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+.input::-webkit-outer-spin-button,
+.input::-webkit-inner-spin-button {
+  margin: 0;
+  -webkit-appearance: none;
+}
+
+.input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.input:disabled {
+  opacity: 0.6;
+}

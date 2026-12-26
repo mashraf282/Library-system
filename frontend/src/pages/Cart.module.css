@@ -84,46 +84,26 @@
   color: var(--text);
 }
 
+.itemLink {
+  color: inherit;
+  text-decoration: none;
+}
+
+.itemLink:hover {
+  color: var(--accent);
+}
+
+.stockWarning {
+  margin: 4px 0 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--danger);
+}
+
 .itemPrice {
   margin: 0;
   font-size: 13px;
   color: color-mix(in srgb, var(--text), transparent 25%);
-}
-
-.qtyControls {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.qtyBtn {
-  width: 30px;
-  height: 30px;
-  border-radius: 6px;
-  font-size: 16px;
-  line-height: 1;
-  background-color: var(--bg-primary);
-  color: var(--text);
-  border: 1px solid color-mix(in srgb, var(--text), transparent 78%);
-  cursor: pointer;
-}
-
-.qtyBtn:hover:not(:disabled) {
-  background-color: color-mix(in srgb, var(--bg-primary), black 8%);
-  border-color: var(--highlight);
-}
-
-.qtyBtn:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-.qtyValue {
-  min-width: 24px;
-  text-align: center;
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--text);
 }
 
 .itemTotal {
@@ -140,15 +120,14 @@
   padding: 6px 12px;
   border-radius: 6px;
   font-size: 13px;
-  background-color: transparent;
-  color: var(--text);
-  border: 1px solid color-mix(in srgb, var(--text), transparent 75%);
+  background-color: var(--danger);
+  color: var(--bg-primary);
+  border: 1px solid transparent;
   cursor: pointer;
 }
 
 .removeBtn:hover:not(:disabled) {
-  border-color: var(--highlight);
-  color: var(--highlight);
+  background-color: color-mix(in srgb, var(--danger), black 15%);
 }
 
 .removeBtn:disabled {

@@ -88,35 +88,11 @@ export default function Register() {
       hasError = true
     }
 
-    const lowerPassword = passwordValue.toLowerCase()
-    const lowerUsername = usernameValue.toLowerCase()
-    const lowerFirst = firstValue.toLowerCase()
-    const lowerLast = lastValue.toLowerCase()
-    const lowerEmail = emailValue.toLowerCase()
-    const emailPrefix = emailAtIndex > 0 ? lowerEmail.slice(0, emailAtIndex) : ''
-
-    const matchesIdentity =
-      (lowerUsername !== '' && lowerPassword === lowerUsername) ||
-      (lowerFirst !== '' && lowerPassword === lowerFirst) ||
-      (lowerLast !== '' && lowerPassword === lowerLast) ||
-      (lowerFirst !== '' &&
-        lowerLast !== '' &&
-        (lowerPassword === `${lowerFirst} ${lowerLast}` ||
-          lowerPassword === `${lowerFirst}${lowerLast}`)) ||
-      (lowerEmail !== '' && lowerPassword === lowerEmail) ||
-      (emailPrefix !== '' && lowerPassword === emailPrefix)
-
     if (passwordValue === '') {
       setPasswordError('Password field cannot be empty.')
       hasError = true
     } else if (passwordValue.length < 8) {
       setPasswordError('Password must be at least 8 characters long.')
-      hasError = true
-    } else if (!/[a-zA-Z]/.test(passwordValue) || !/\d/.test(passwordValue)) {
-      setPasswordError('Password must contain both letters and numbers.')
-      hasError = true
-    } else if (matchesIdentity) {
-      setPasswordError('Password cannot be the same as your name, username, or email.')
       hasError = true
     }
 
@@ -136,8 +112,8 @@ export default function Register() {
     if (phoneValue === '') {
       setPhoneNumberError('Phone number field cannot be empty.')
       hasError = true
-    } else if (!/^\d+$/.test(phoneValue)) {
-      setPhoneNumberError('Phone number must contain only digits.')
+    } else if (!/^\+?\d{7,15}$/.test(phoneValue)) {
+      setPhoneNumberError('Enter 7 to 15 digits, optionally starting with +.')
       hasError = true
     }
 
@@ -165,7 +141,23 @@ export default function Register() {
       const data = await readResponse(response)
 
       if (!response.ok) {
-        setServerError(getErrorMessage(data, 'Registration failed.'))
+        const fieldSetters = {
+          username: setUsernameError,
+          first_name: setFirstNameError,
+          last_name: setLastNameError,
+          email: setEmailError,
+          password: setPasswordError,
+          shipping_address: setShippingAddressError,
+          phone: setPhoneNumberError,
+        }
+        const leftover = {}
+        for (const [field, messages] of Object.entries(data || {})) {
+          if (fieldSetters[field]) fieldSetters[field]([messages].flat().join(' '))
+          else leftover[field] = messages
+        }
+        if (Object.keys(leftover).length > 0 || !data || Object.keys(data).length === 0) {
+          setServerError(getErrorMessage(leftover, 'Registration failed.'))
+        }
         return
       }
 

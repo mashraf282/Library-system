@@ -31,16 +31,7 @@
   color: var(--text);
 }
 
-.backLink {
-  font-size: 14px;
-  color: var(--text);
-  text-decoration: none;
-}
 
-.backLink:hover {
-  color: var(--highlight);
-  text-decoration: underline;
-}
 
 .status {
   margin: 0;

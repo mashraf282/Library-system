@@ -1,35 +1,87 @@
 import { useEffect, useState } from 'react'
 import AdminPageLayout from '../components/AdminPageLayout'
 import AsyncCatalogSelect from '../components/AsyncCatalogSelect'
-import { API_ROOT, getErrorMessage, getRequestError, readResponse } from '../api'
+import { API_ROOT, getErrorMessage, getRequestError, getResults, readResponse } from '../api'
 import { useAuth } from '../AuthContext'
 import styles from './Admin.module.css'
 
-function reportRows(data) {
-  if (Array.isArray(data)) return data
-  if (Array.isArray(data?.results)) return data.results
-  if (Array.isArray(data?.items)) return data.items
-  return data && typeof data === 'object' ? [data] : []
+function money(value) {
+  return `$${Number(value || 0).toFixed(2)}`
 }
 
-function displayValue(value) {
-  if (value === null || value === undefined || value === '') return '—'
-  if (typeof value === 'object') return JSON.stringify(value)
-  return String(value)
+function localDate(value) {
+  if (!value) return '—'
+  const date = new Date(/^\d{4}-\d{2}-\d{2}$/.test(value) ? `${value}T00:00:00` : value)
+  return Number.isNaN(date.getTime()) ? '—' : date.toLocaleDateString()
 }
 
-function ReportResult({ data }) {
-  const rows = reportRows(data)
+const TABLES = {
+  'top-customers': [
+    ['Rank', (row, index) => index + 1],
+    ['Customer', (row) => [row.first_name, row.last_name].filter(Boolean).join(' ') || '—'],
+    ['Username', (row) => `@${row.username}`],
+    ['Orders', (row) => row.order_count],
+    ['Total spent', (row) => money(row.total_spent)],
+  ],
+  'top-books': [
+    ['Rank', (row, index) => index + 1],
+    ['Title', (row) => row.title],
+    ['ISBN', (row) => row.isbn],
+    ['Copies sold', (row) => row.copies_sold],
+  ],
+  pending: [
+    ['Order', (row) => `#${row.id}`],
+    ['Title', (row) => row.title],
+    ['ISBN', (row) => row.isbn],
+    ['Quantity', (row) => row.quantity],
+    ['Unit price', (row) => money(row.unit_price)],
+    ['Total', (row) => money(row.line_total)],
+    ['Ordered', (row) => localDate(row.order_date)],
+  ],
+}
+
+function Stats({ items }) {
+  return (
+    <div className={styles.statGrid}>
+      {items.map(([label, value]) => (
+        <div className={styles.stat} key={label}>
+          <span className={styles.statLabel}>{label}</span>
+          <strong className={styles.statValue}>{value}</strong>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+function ReportResult({ report, data }) {
+  if (report === 'sales') {
+    return (
+      <Stats items={[
+        ['Period', `${localDate(data.start)} – ${localDate(data.end)}`],
+        ['Books sold', data.books_sold ?? 0],
+        ['Total sales', money(data.total_price)],
+      ]} />
+    )
+  }
+  if (report === 'order-count') {
+    return (
+      <Stats items={[
+        ['ISBN', data.isbn],
+        ['Replenishment orders', data.count],
+      ]} />
+    )
+  }
+  const columns = TABLES[report]
+  const rows = getResults(data)
   if (rows.length === 0) return <p className={styles.empty}>No report data for this selection.</p>
-  const columns = Array.from(new Set(rows.flatMap((row) => Object.keys(row))))
   return (
     <div className={styles.tableWrap}>
       <table className={styles.table}>
-        <thead><tr>{columns.map((column) => <th key={column}>{column.replaceAll('_', ' ')}</th>)}</tr></thead>
+        <thead><tr>{columns.map(([label]) => <th key={label}>{label}</th>)}</tr></thead>
         <tbody>
           {rows.map((row, index) => (
-            <tr key={row.id ?? row.isbn ?? row.user_id ?? index}>
-              {columns.map((column) => <td key={column}>{displayValue(row[column])}</td>)}
+            <tr key={row.id ?? index}>
+              {columns.map(([label, render]) => <td key={label}>{render(row, index) ?? '—'}</td>)}
             </tr>
           ))}
         </tbody>
@@ -139,7 +191,7 @@ export default function AdminReports() {
           {report === 'pending' && 'Publisher replenishment orders that are not yet confirmed.'}
         </div>
         {error && <p className={styles.error} role="alert">{error}</p>}
-        {data !== null && <ReportResult data={data} />}
+        {data !== null && <ReportResult report={report} data={data} />}
       </section>
     </AdminPageLayout>
   )

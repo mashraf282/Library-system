@@ -123,7 +123,7 @@ The same endpoints and access as authors, under `/publishers`. GET returns diffe
 
 | Method | Endpoint             | Access | Notes |
 | ------ | -------------------- | ------ | ----- |
-| GET    | `/cart`              | user   | Items with unit price and line total, and the cart total |
+| GET    | `/cart`              | user   | Items with the book id, unit price, stock and line total, and the cart total |
 | POST   | `/cart/items`        | user   | Takes `isbn` and `quantity`. Adding a book that's already in the cart increases its quantity. Deleted books are rejected |
 | PATCH  | `/cart/items/{isbn}` | user   | Sets the quantity |
 | DELETE | `/cart/items/{isbn}` | user   | Removes the book from the cart |

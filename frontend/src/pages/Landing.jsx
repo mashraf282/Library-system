@@ -73,6 +73,10 @@ export default function Landing() {
             <h2 className={styles.heroTileTitle}>Publisher Orders</h2>
             <p className={styles.heroTileText}>Review and confirm shipments.</p>
           </Link>}
+          {user?.is_staff && <Link className={styles.heroTile} to="/admin/orders">
+            <h2 className={styles.heroTileTitle}>User Orders</h2>
+            <p className={styles.heroTileText}>Browse and search all customer orders.</p>
+          </Link>}
           {user?.is_staff && <Link className={styles.heroTile} to="/admin/reports">
             <h2 className={styles.heroTileTitle}>Reports</h2>
             <p className={styles.heroTileText}>Review sales and catalog reports.</p>

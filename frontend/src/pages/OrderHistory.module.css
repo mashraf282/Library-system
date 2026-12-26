@@ -37,16 +37,7 @@
   color: color-mix(in srgb, var(--text), transparent 25%);
 }
 
-.backLink {
-  font-size: 14px;
-  color: var(--text);
-  text-decoration: none;
-}
 
-.backLink:hover {
-  color: var(--highlight);
-  text-decoration: underline;
-}
 
 .filters {
   display: grid;

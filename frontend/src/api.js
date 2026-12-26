@@ -8,19 +8,22 @@ export async function readResponse(response) {
   return response.json().catch(() => ({}))
 }
 
+function fieldLabel(key) {
+  const words = key.replaceAll('_', ' ')
+  return words.charAt(0).toUpperCase() + words.slice(1)
+}
+
 export function getErrorMessage(data, fallback) {
   if (typeof data === 'string') {
     return data
   }
 
-  const firstEntry = Object.entries(data || {})[0]
-  if (!firstEntry) {
-    return fallback
-  }
-
-  const [, messages] = firstEntry
-  const firstMessage = Array.isArray(messages) ? messages[0] : messages
-  return typeof firstMessage === 'string' ? firstMessage : fallback
+  const messages = Object.entries(data || {}).flatMap(([key, value]) => {
+    const texts = [value].flat().filter((text) => typeof text === 'string')
+    const plain = key === 'detail' || key === 'non_field_errors'
+    return texts.map((text) => (plain ? text : `${fieldLabel(key)}: ${text}`))
+  })
+  return messages.length > 0 ? messages.join(' ') : fallback
 }
 
 export function getRequestError(error, fallback = 'Could not connect to the server.') {

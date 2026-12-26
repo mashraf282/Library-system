@@ -18,12 +18,12 @@ export default function SearchBooks() {
   const initialQuery = searchParams.get('q') || ''
   const [query, setQuery] = useState(initialQuery)
   const [filters, setFilters] = useState({
-    authors: searchParams.get('authors') || '',
+    authors: searchParams.getAll('authors'),
     category: searchParams.get('category') || '',
     publisher: searchParams.get('publisher') || '',
   })
   const [selectedOptions, setSelectedOptions] = useState({
-    authors: null,
+    authors: [],
     category: null,
     publisher: null,
   })
@@ -39,9 +39,15 @@ export default function SearchBooks() {
     document.title = 'Bookstore - Search books'
   }, [])
 
+  const filterKey = JSON.stringify(
+    ['category', 'authors', 'publisher'].map((field) => searchParams.getAll(field)))
+
   useEffect(() => {
     let cancelled = false
+    const [categoryIds, authorIds, publisherIds] = JSON.parse(filterKey)
+    const selectedIds = { category: categoryIds, authors: authorIds, publisher: publisherIds }
     async function loadOptions() {
+      setOptionsError('')
       try {
         const fields = [
           ['category', 'categories'],
@@ -49,14 +55,15 @@ export default function SearchBooks() {
           ['publisher', 'publishers'],
         ]
         const loaded = await Promise.all(fields.map(async ([field, endpoint]) => {
-          const id = searchParams.get(field)
-          if (!id) return [field, null]
-          const response = await fetch(`${API_ROOT}/${endpoint}/${encodeURIComponent(id)}`)
-          const data = await readResponse(response)
-          if (!response.ok) {
-            throw new Error(getErrorMessage(data, `Could not load selected ${field}.`))
-          }
-          return [field, { value: String(data.id), label: data.name }]
+          const options = await Promise.all(selectedIds[field].map(async (id) => {
+            const response = await fetch(`${API_ROOT}/${endpoint}/${encodeURIComponent(id)}`)
+            const data = await readResponse(response)
+            if (!response.ok) {
+              throw new Error(getErrorMessage(data, `Could not load selected ${field}.`))
+            }
+            return { value: String(data.id), label: data.name }
+          }))
+          return [field, field === 'authors' ? options : options[0] || null]
         }))
         if (!cancelled) {
           setSelectedOptions(Object.fromEntries(loaded))
@@ -71,12 +78,12 @@ export default function SearchBooks() {
     return () => {
       cancelled = true
     }
-  }, [searchParams])
+  }, [filterKey])
 
   useEffect(() => {
     setQuery(searchParams.get('q') || '')
     setFilters({
-      authors: searchParams.get('authors') || '',
+      authors: searchParams.getAll('authors'),
       category: searchParams.get('category') || '',
       publisher: searchParams.get('publisher') || '',
     })
@@ -123,7 +130,9 @@ export default function SearchBooks() {
     const params = new URLSearchParams()
     if (query.trim()) params.set('q', query.trim())
     for (const [name, value] of Object.entries(filters)) {
-      if (value) params.set(name, value)
+      for (const id of [value].flat()) {
+        if (id) params.append(name, id)
+      }
     }
     setPage(1)
     params.set('page', '1')
@@ -133,6 +142,11 @@ export default function SearchBooks() {
   function updateFilter(event) {
     const { name, value } = event
     const field = name
+    if (Array.isArray(value)) {
+      setFilters((current) => ({ ...current, [field]: value.map((option) => option.value) }))
+      setSelectedOptions((current) => ({ ...current, [field]: value }))
+      return
+    }
     setFilters((current) => ({ ...current, [field]: value?.value || '' }))
     setSelectedOptions((current) => ({ ...current, [field]: value || null }))
   }
@@ -153,34 +167,36 @@ export default function SearchBooks() {
         </header>
 
         <form className={styles.searchPanel} onSubmit={submitSearch}>
-          <label className={styles.field}>
-            <span>Search catalog</span>
+          <div className={styles.searchRow}>
             <input
               type="search"
+              aria-label="Search catalog"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Search by title, ISBN, author, category, or publisher"
             />
-          </label>
-          <label className={styles.field}>
-            <span>Category</span>
-            <AsyncCatalogSelect endpoint="categories" value={selectedOptions.category}
-              onChange={(option) => updateFilter({ name: 'category', value: option })}
-              isClearable placeholder="All categories" />
-          </label>
-          <label className={styles.field}>
-            <span>Author</span>
-            <AsyncCatalogSelect endpoint="authors" value={selectedOptions.authors}
-              onChange={(option) => updateFilter({ name: 'authors', value: option })}
-              isClearable placeholder="All authors" />
-          </label>
-          <label className={styles.field}>
-            <span>Publisher</span>
-            <AsyncCatalogSelect endpoint="publishers" value={selectedOptions.publisher}
-              onChange={(option) => updateFilter({ name: 'publisher', value: option })}
-              isClearable placeholder="All publishers" />
-          </label>
-          <button type="submit" className={styles.primaryButton}>Search catalog</button>
+            <button type="submit" className={styles.primaryButton}>Search</button>
+          </div>
+          <div className={styles.filterRow}>
+            <label className={styles.field}>
+              <span>Category</span>
+              <AsyncCatalogSelect endpoint="categories" value={selectedOptions.category}
+                onChange={(option) => updateFilter({ name: 'category', value: option })}
+                isClearable placeholder="All categories" />
+            </label>
+            <label className={styles.field}>
+              <span>Author(s)</span>
+              <AsyncCatalogSelect endpoint="authors" value={selectedOptions.authors}
+                onChange={(options) => updateFilter({ name: 'authors', value: options || [] })}
+                isMulti isClearable placeholder="Any author" />
+            </label>
+            <label className={styles.field}>
+              <span>Publisher</span>
+              <AsyncCatalogSelect endpoint="publishers" value={selectedOptions.publisher}
+                onChange={(option) => updateFilter({ name: 'publisher', value: option })}
+                isClearable placeholder="All publishers" />
+            </label>
+          </div>
         </form>
 
         {optionsError && !error && <p className={styles.notice}>{optionsError}</p>}

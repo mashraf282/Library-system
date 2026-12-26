@@ -140,6 +140,7 @@ class CartItemSerializer(serializers.ModelSerializer):
     isbn = serializers.SlugRelatedField(
         source="book", slug_field="isbn",
         queryset=models.Book.objects.filter(is_active=True))
+    book = serializers.PrimaryKeyRelatedField(read_only=True)
     title = serializers.CharField(source="book.title", read_only=True)
     unit_price = serializers.DecimalField(source="book.price", max_digits=8,
                                           decimal_places=2, read_only=True)
@@ -148,7 +149,7 @@ class CartItemSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = models.CartItem
-        fields = ["isbn", "title", "unit_price", "stock", "quantity", "line_total"]
+        fields = ["book", "isbn", "title", "unit_price", "stock", "quantity", "line_total"]
 
     def create(self, validated_data):
         item, created = models.CartItem.objects.get_or_create(

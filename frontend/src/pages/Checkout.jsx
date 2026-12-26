@@ -114,6 +114,8 @@ export default function Checkout() {
     0
   )
 
+  const overStock = cartItems.filter((item) => Number(item.quantity) > Number(item.stock))
+
   function handleCardChange(event) {
     setCardNumber(event.target.value.replace(/[^\d\s-]/g, ''))
   }
@@ -166,7 +168,11 @@ export default function Checkout() {
       const data = await readResponse(response)
 
       if (!response.ok) {
-        setError(getErrorMessage(data, 'Failed to place order.'))
+        const problemTitles = (data?.isbns || []).map((isbn) =>
+          cartItems.find((item) => item.isbn === isbn)?.title || isbn)
+        setError(problemTitles.length > 0
+          ? `These books are unavailable or don't have enough stock: ${problemTitles.join(', ')}. Update your cart and try again.`
+          : getErrorMessage(data, 'Failed to place order.'))
         return
       }
 
@@ -191,7 +197,7 @@ export default function Checkout() {
             {createdOrder ? 'Order Confirmed' : 'Checkout'}
           </h1>
           {!createdOrder && (
-            <Link className={styles.backLink} to="/cart">
+            <Link className={styles.secondaryBtn} to="/cart">
               Back to cart
             </Link>
           )}
@@ -283,6 +289,13 @@ export default function Checkout() {
           </div>
         )}
 
+        {!createdOrder && !loading && overStock.length > 0 && (
+          <p className={styles.error}>
+            Not enough stock for: {overStock.map((item) => item.title).join(', ')}.{' '}
+            <Link to="/cart">Update your cart</Link> to continue.
+          </p>
+        )}
+
         {!createdOrder && !loading && cartItems.length > 0 && (
           <div className={styles.layout}>
             <form className={styles.card} onSubmit={handleSubmit}>
@@ -332,7 +345,7 @@ export default function Checkout() {
               <button
                 type="submit"
                 className={`${styles.primaryBtn} ${styles.submitBtn}`}
-                disabled={submitting}
+                disabled={submitting || overStock.length > 0}
               >
                 {submitting
                   ? 'Placing order...'

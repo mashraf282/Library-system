@@ -15,8 +15,8 @@ function formatDate(value) {
 export default function PublisherOrders() {
   const { token, clearToken } = useAuth()
   const [status, setStatus] = useState('pending')
-  const [isbnInput, setIsbnInput] = useState('')
-  const [isbnFilter, setIsbnFilter] = useState('')
+  const [searchInput, setSearchInput] = useState('')
+  const [query, setQuery] = useState('')
   const [orders, setOrders] = useState([])
   const [page, setPage] = useState(1)
   const [hasNext, setHasNext] = useState(false)
@@ -35,7 +35,7 @@ export default function PublisherOrders() {
       setError('')
       const params = new URLSearchParams({ page: String(page) })
       if (status) params.set('status', status)
-      if (isbnFilter.trim()) params.set('book__isbn', isbnFilter.trim())
+      if (query) params.set('q', query)
       try {
         const response = await fetch(`${API_ROOT}/book_orders?${params}`, {
           headers: { Authorization: `Token ${token}` },
@@ -62,7 +62,7 @@ export default function PublisherOrders() {
     }
     loadOrders()
     return () => { cancelled = true }
-  }, [token, clearToken, status, isbnFilter, page])
+  }, [token, clearToken, status, query, page])
 
   async function confirmOrder(order) {
     setBusyId(order.id)
@@ -80,7 +80,9 @@ export default function PublisherOrders() {
       const data = await readResponse(response)
       if (!response.ok) throw new Error(getErrorMessage(data, 'Could not confirm this order.'))
       setSuccess(`Publisher order #${order.id} received; quantity added to stock.`)
-      setOrders((current) => current.filter((entry) => entry.id !== order.id))
+      setOrders((current) => status === 'pending'
+        ? current.filter((entry) => entry.id !== order.id)
+        : current.map((entry) => entry.id === order.id ? { ...entry, ...data } : entry))
     } catch (confirmError) {
       setError(getRequestError(confirmError))
     } finally {
@@ -88,10 +90,10 @@ export default function PublisherOrders() {
     }
   }
 
-  function applyIsbn(event) {
+  function submitSearch(event) {
     event.preventDefault()
     setPage(1)
-    setIsbnFilter(isbnInput.trim())
+    setQuery(searchInput.trim())
   }
 
   return (
@@ -99,17 +101,16 @@ export default function PublisherOrders() {
       <p className={styles.helpText}>Orders are created automatically when a stock update crosses below a book's reorder threshold. Confirm an order when the publisher shipment arrives.</p>
       <section className={styles.panel}>
         <div className={styles.toolbar}>
-          <label className={styles.field}>Order status
-            <select value={status} onChange={(event) => { setStatus(event.target.value); setPage(1) }}>
-              <option value="pending">Pending</option>
-              <option value="received">Received</option>
-              <option value="">All statuses</option>
-            </select>
-          </label>
-          <form className={styles.inlineForm} onSubmit={applyIsbn}>
-            <label className={styles.field}>Book ISBN<input value={isbnInput} onChange={(event) => setIsbnInput(event.target.value)} placeholder="Optional" /></label>
-            <button type="submit" className={styles.secondaryButton}>Filter</button>
+          <form className={`${styles.inlineForm} ${styles.searchBar}`} onSubmit={submitSearch}>
+            <input aria-label="Search publisher orders" value={searchInput}
+              onChange={(event) => setSearchInput(event.target.value)} placeholder="Search by ISBN or title" />
+            <button type="submit" className={styles.primaryButton}>Search</button>
           </form>
+          <select aria-label="Order status" value={status} onChange={(event) => { setStatus(event.target.value); setPage(1) }}>
+            <option value="pending">Pending</option>
+            <option value="received">Received</option>
+            <option value="">All statuses</option>
+          </select>
         </div>
         {error && <p className={styles.error} role="alert">{error}</p>}
         {success && <p className={styles.success} role="status">{success}</p>}
@@ -125,7 +126,7 @@ export default function PublisherOrders() {
                   return (
                     <tr key={order.id}>
                       <td>#{order.id}</td>
-                      <td>{order.isbn || '—'}<small>{order.title || 'Title unavailable'}</small></td>
+                      <td>{order.title || 'Title unavailable'}<small>{order.isbn || '—'}</small></td>
                       <td>{order.quantity ?? '—'}</td>
                       <td>{formatDate(order.order_date)}</td>
                       <td>{formatDate(order.received_date)}</td>

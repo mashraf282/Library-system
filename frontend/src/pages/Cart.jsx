@@ -3,6 +3,7 @@ import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { useAuth } from '../AuthContext'
 import styles from './Cart.module.css'
 import NavBar from '../components/NavBar'
+import QuantityStepper from '../components/QuantityStepper'
 import { API_ROOT, getErrorMessage, getRequestError, readResponse } from '../api'
 
 export default function Cart() {
@@ -137,6 +138,8 @@ export default function Cart() {
     }
   }
 
+  const overStock = items.filter((item) => Number(item.quantity) > Number(item.stock))
+
   const total = items.reduce(
     (sum, item) => sum + Number(item.unit_price) * item.quantity,
     0
@@ -168,39 +171,33 @@ export default function Cart() {
               const unitPrice = Number(item.unit_price)
               const itemTotal = unitPrice * item.quantity
               const isBusy = busyId === item.isbn
+              const stock = Number(item.stock)
 
               return (
                 <li                 key={item.isbn} className={styles.item}>
                   <div className={styles.itemInfo}>
                     <h2 className={styles.itemTitle}>
-                      <Link to={`/books/${encodeURIComponent(item.isbn)}`}>{item.title}</Link>
+                      <Link className={styles.itemLink} to={`/books/${encodeURIComponent(item.book)}`}>{item.title}</Link>
                     </h2>
                     <p className={styles.itemPrice}>
                       ${unitPrice.toFixed(2)} each
                     </p>
+                    {item.quantity > stock && (
+                      <p className={styles.stockWarning}>
+                        {stock > 0
+                          ? `Only ${stock} in stock. Lower the quantity to check out.`
+                          : 'Out of stock. Remove it to check out.'}
+                      </p>
+                    )}
                   </div>
 
-                  <div className={styles.qtyControls}>
-                    <button
-                      type="button"
-                      className={styles.qtyBtn}
-                      aria-label={`Decrease quantity of ${item.title}`}
-                      disabled={isBusy || item.quantity <= 1}
-                      onClick={() => handleUpdateQuantity(item, item.quantity - 1)}
-                    >
-                      -
-                    </button>
-                    <span className={styles.qtyValue}>{item.quantity}</span>
-                    <button
-                      type="button"
-                      className={styles.qtyBtn}
-                      aria-label={`Increase quantity of ${item.title}`}
-                      disabled={isBusy || Number(item.quantity) >= Number(item.stock)}
-                      onClick={() => handleUpdateQuantity(item, item.quantity + 1)}
-                    >
-                      +
-                    </button>
-                  </div>
+                  <QuantityStepper
+                    value={item.quantity}
+                    max={stock}
+                    disabled={isBusy}
+                    label={`quantity of ${item.title}`}
+                    onChange={(quantity) => handleUpdateQuantity(item, quantity)}
+                  />
 
                   <p className={styles.itemTotal}>${itemTotal.toFixed(2)}</p>
 
@@ -218,6 +215,12 @@ export default function Cart() {
           </ul>
         )}
 
+        {!loading && overStock.length > 0 && (
+          <p className={styles.error}>
+            Some books in your cart don't have enough stock. Update them before checking out.
+          </p>
+        )}
+
         {!loading && items.length > 0 && <div className={styles.summary}>
           <div className={styles.totalRow}>
             <span>Total</span>
@@ -226,7 +229,7 @@ export default function Cart() {
           <button
             type="button"
             className={styles.checkoutBtn}
-            disabled={loading || items.length === 0 || busyId !== null}
+            disabled={loading || items.length === 0 || busyId !== null || overStock.length > 0}
             onClick={() => navigate('/checkout')}
           >
             Check out

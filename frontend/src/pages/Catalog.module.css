@@ -38,15 +38,47 @@
 }
 
 .searchPanel {
-  display: grid;
-  grid-template-columns: minmax(190px, 2fr) repeat(3, minmax(130px, 1fr)) auto;
-  gap: 12px;
-  align-items: end;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
   padding: 18px;
   margin-bottom: 24px;
   border: 1px solid color-mix(in srgb, var(--text), transparent 86%);
   border-radius: 12px;
   background: var(--bg-secondary);
+}
+
+.searchRow {
+  display: flex;
+  gap: 10px;
+}
+
+.searchRow input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid color-mix(in srgb, var(--text), transparent 78%);
+  border-radius: 7px;
+  background: var(--bg-primary);
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+}
+
+.searchRow input:focus {
+  outline: 2px solid color-mix(in srgb, var(--accent), transparent 25%);
+  outline-offset: 1px;
+}
+
+.searchRow .primaryButton {
+  min-width: 110px;
+}
+
+.filterRow {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
 }
 
 .field {
@@ -253,11 +285,11 @@
 .detailActions {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-end;
   gap: 12px;
 }
 
-.detailActions label {
+.quantityField {
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -265,16 +297,6 @@
   font-weight: 700;
 }
 
-.detailActions input {
-  width: 96px;
-  min-height: 40px;
-  box-sizing: border-box;
-  padding: 8px 10px;
-  border: 1px solid color-mix(in srgb, var(--text), transparent 78%);
-  border-radius: 7px;
-  background: var(--bg-primary);
-  color: var(--text);
-}
 
 .success {
   padding: 11px 14px;
@@ -291,15 +313,6 @@
   margin-top: 26px;
 }
 
-@media (max-width: 850px) {
-  .searchPanel {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .searchPanel > button {
-    grid-column: 1 / -1;
-  }
-}
 
 @media (max-width: 560px) {
   .container {
@@ -310,7 +323,7 @@
     font-size: 29px;
   }
 
-  .searchPanel {
+  .filterRow {
     grid-template-columns: 1fr;
   }
 

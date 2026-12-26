@@ -6,6 +6,15 @@ import ErrorPage from './Error'
 import { API_ROOT, getErrorMessage, getRequestError, readResponse } from '../api'
 import styles from './Profile.module.css'
 
+function initials(profile) {
+  const letters = `${profile.first_name?.[0] || ''}${profile.last_name?.[0] || ''}`
+  return (letters || profile.username?.[0] || '?').toUpperCase()
+}
+
+function formatShortDate(value) {
+  return new Date(value).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
+}
+
 function toFormValues(data) {
   return {
     username: data.username || '',
@@ -34,6 +43,8 @@ export default function Profile() {
   const [deleting, setDeleting] = useState(false)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
+  const [orderSummary, setOrderSummary] = useState(null)
+  const [orderSummaryError, setOrderSummaryError] = useState('')
 
   useEffect(() => {
     document.title = accessDenied ? 'Bookstore - Access Denied' : 'Bookstore - Profile'
@@ -104,6 +115,26 @@ export default function Profile() {
 
     loadProfile()
   }, [id, token, user, userLoading, userError, clearToken, navigate])
+
+  useEffect(() => {
+    if (!token || !user || user.is_staff) return
+    let cancelled = false
+    async function loadOrderSummary() {
+      setOrderSummaryError('')
+      try {
+        const response = await fetch(`${API_ROOT}/user_orders?page_size=1`, {
+          headers: { Authorization: `Token ${token}` },
+        })
+        const data = await readResponse(response)
+        if (!response.ok) throw new Error(getErrorMessage(data, 'Could not load your orders.'))
+        if (!cancelled) setOrderSummary({ count: data.count, latest: data.results?.[0] || null })
+      } catch (summaryError) {
+        if (!cancelled) setOrderSummaryError(getRequestError(summaryError, 'Could not load your orders.'))
+      }
+    }
+    loadOrderSummary()
+    return () => { cancelled = true }
+  }, [token, user])
 
   if (!token) {
     return <Navigate to="/login" replace />
@@ -250,16 +281,6 @@ export default function Profile() {
       <main className={styles.container}>
         <div className={styles.header}>
           <h1 className={styles.title}>Profile</h1>
-          {!loading && profile && !isEditing && (
-            <button
-              type="button"
-              className={styles.primaryBtn}
-              onClick={handleEdit}
-              disabled={deleting}
-            >
-              Edit profile
-            </button>
-          )}
         </div>
 
         {(error || (!userLoading && userError)) && (
@@ -270,115 +291,126 @@ export default function Profile() {
         {(userLoading || (loading && user)) && <p className={styles.status}>Loading profile...</p>}
 
         {!loading && profile && !isEditing && (
-          <>
-            <div className={styles.card}>
-              <dl className={styles.details}>
-                <div className={styles.field}>
-                  <dt className={styles.label}>Username</dt>
-                  <dd className={styles.value}>{profile.username || '—'}</dd>
-                </div>
-
-                <div className={styles.row}>
-                  <div className={styles.field}>
-                    <dt className={styles.label}>First name</dt>
-                    <dd className={styles.value}>{profile.first_name || '—'}</dd>
-                  </div>
-                  <div className={styles.field}>
-                    <dt className={styles.label}>Last name</dt>
-                    <dd className={styles.value}>{profile.last_name || '—'}</dd>
-                  </div>
-                </div>
-
-                <div className={styles.field}>
-                  <dt className={styles.label}>Email</dt>
-                  <dd className={styles.value}>{profile.email || '—'}</dd>
-                </div>
-
-                <div className={styles.field}>
-                  <dt className={styles.label}>Phone</dt>
-                  <dd className={styles.value}>{profile.phone || '—'}</dd>
-                </div>
-
-                <div className={styles.field}>
-                  <dt className={styles.label}>Shipping address</dt>
-                  <dd className={styles.value}>
-                    {profile.shipping_address || '—'}
-                  </dd>
-                </div>
-
-                <div className={styles.row}>
-                  <div className={styles.field}>
-                    <dt className={styles.label}>Role</dt>
-                    <dd className={styles.value}>
-                      {profile.is_staff ? 'Staff' : 'Customer'}
-                    </dd>
-                  </div>
-                  <div className={styles.field}>
-                    <dt className={styles.label}>Status</dt>
-                    <dd className={styles.value}>
-                      {profile.is_active ? 'Active' : 'Inactive'}
-                    </dd>
-                  </div>
-                </div>
-
-                <div className={styles.field}>
-                  <dt className={styles.label}>Member since</dt>
-                  <dd className={styles.value}>
-                    {profile.date_joined
-                      ? new Date(profile.date_joined).toLocaleDateString()
-                      : '—'}
-                  </dd>
-                </div>
-              </dl>
-            </div>
-
-            <div className={styles.bottomActions}>
-              <Link className={styles.secondaryBtn} to="/orders">
-                Order history
-              </Link>
-            </div>
-            <div className={styles.dangerSection}>
-                {!confirmDelete ? (
-                  <div className={styles.bottomActions}>
-                    <button
-                      type="button"
-                      className={styles.dangerBtn}
-                      onClick={() => {
-                        setError('')
-                        setSuccess('')
-                        setConfirmDelete(true)
-                      }}
-                    >
-                      Delete account
-                    </button>
-                  </div>
-                ) : (
-                  <div className={styles.confirmBox}>
-                    <p className={styles.confirmText}>
-                      Are you sure? This will permanently delete your account.
-                    </p>
-                    <div className={styles.confirmActions}>
-                      <button
-                        type="button"
-                        className={styles.dangerSolidBtn}
-                        onClick={handleDeleteAccount}
-                        disabled={deleting}
-                      >
-                        {deleting ? 'Deleting...' : 'Confirm delete'}
-                      </button>
-                      <button
-                        type="button"
-                        className={styles.secondaryBtn}
-                        onClick={() => setConfirmDelete(false)}
-                        disabled={deleting}
-                      >
-                        Cancel
-                      </button>
-                    </div>
-                  </div>
+          <div className={styles.stack}>
+            <section className={`${styles.card} ${styles.identityCard}`}>
+              <div className={styles.avatar} aria-hidden="true">{initials(profile)}</div>
+              <div className={styles.identity}>
+                <h2 className={styles.name}>
+                  {[profile.first_name, profile.last_name].filter(Boolean).join(' ') || profile.username}
+                </h2>
+                <p className={styles.handle}>
+                  @{profile.username}
+                  <span className={styles.roleBadge}>{profile.is_staff ? 'Staff' : 'Customer'}</span>
+                </p>
+                {profile.date_joined && (
+                  <p className={styles.memberSince}>
+                    Member since {new Date(profile.date_joined).toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}
+                  </p>
                 )}
               </div>
-          </>
+              <button type="button" className={styles.primaryBtn} onClick={handleEdit} disabled={deleting}>
+                Edit profile
+              </button>
+            </section>
+
+            <section className={styles.card}>
+              <div className={styles.row}>
+                <div className={styles.section}>
+                  <h3 className={styles.sectionTitle}>Contact</h3>
+                  <dl className={styles.details}>
+                    <div className={styles.field}>
+                      <dt className={styles.label}>Email</dt>
+                      <dd className={styles.value}>{profile.email || '—'}</dd>
+                    </div>
+                    <div className={styles.field}>
+                      <dt className={styles.label}>Phone</dt>
+                      <dd className={styles.value}>{profile.phone || '—'}</dd>
+                    </div>
+                  </dl>
+                </div>
+                <div className={styles.section}>
+                  <h3 className={styles.sectionTitle}>Shipping</h3>
+                  <dl className={styles.details}>
+                    <div className={styles.field}>
+                      <dt className={styles.label}>Address</dt>
+                      <dd className={styles.value}>{profile.shipping_address || '—'}</dd>
+                    </div>
+                  </dl>
+                </div>
+              </div>
+            </section>
+
+            {!profile.is_staff && (
+              <section className={`${styles.card} ${styles.summaryCard}`}>
+                <div>
+                  <h3 className={styles.sectionTitle}>Orders</h3>
+                  {orderSummaryError && <p className={styles.summaryText}>{orderSummaryError}</p>}
+                  {!orderSummaryError && !orderSummary && <p className={styles.summaryText}>Loading orders...</p>}
+                  {orderSummary && orderSummary.count === 0 && (
+                    <p className={styles.summaryText}>You haven't placed any orders yet.</p>
+                  )}
+                  {orderSummary && orderSummary.count > 0 && (
+                    <p className={styles.summaryText}>
+                      <strong>{orderSummary.count === 1 ? '1 order' : `${orderSummary.count} orders`}</strong>
+                      {orderSummary.latest && (
+                        <> · last on {formatShortDate(orderSummary.latest.order_date)},
+                          ${Number(orderSummary.latest.total).toFixed(2)}</>
+                      )}
+                    </p>
+                  )}
+                </div>
+                {orderSummary?.count === 0
+                  ? <Link className={styles.secondaryBtn} to="/search">Browse books</Link>
+                  : <Link className={styles.secondaryBtn} to="/orders">View all orders</Link>}
+              </section>
+            )}
+
+            <section className={`${styles.card} ${styles.dangerCard}`}>
+              {!confirmDelete ? (
+                <div className={styles.summaryCard}>
+                  <div>
+                    <h3 className={styles.dangerTitle}>Delete account</h3>
+                    <p className={styles.summaryText}>You will be logged out and won't be able to sign in again.</p>
+                  </div>
+                  <button
+                    type="button"
+                    className={styles.dangerBtn}
+                    onClick={() => {
+                      setError('')
+                      setSuccess('')
+                      setConfirmDelete(true)
+                    }}
+                  >
+                    Delete account
+                  </button>
+                </div>
+              ) : (
+                <div className={styles.confirmBox}>
+                  <p className={styles.confirmText}>
+                    Are you sure? This will permanently delete your account.
+                  </p>
+                  <div className={styles.confirmActions}>
+                    <button
+                      type="button"
+                      className={styles.dangerSolidBtn}
+                      onClick={handleDeleteAccount}
+                      disabled={deleting}
+                    >
+                      {deleting ? 'Deleting...' : 'Confirm delete'}
+                    </button>
+                    <button
+                      type="button"
+                      className={styles.secondaryBtn}
+                      onClick={() => setConfirmDelete(false)}
+                      disabled={deleting}
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </div>
+              )}
+            </section>
+          </div>
         )}
 
         {!loading && profile && isEditing && (

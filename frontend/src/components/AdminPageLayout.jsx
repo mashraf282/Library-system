@@ -6,6 +6,7 @@ const links = [
   ['/admin/books', 'Books'],
   ['/admin/contributors', 'Authors & publishers'],
   ['/admin/book-orders', 'Publisher orders'],
+  ['/admin/orders', 'User orders'],
   ['/admin/reports', 'Reports'],
 ]
 

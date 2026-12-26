@@ -34,7 +34,7 @@ export default function App() {
         <Route path="/login" element={<GuestRoute><Login /></GuestRoute>} />
         <Route path="/register" element={<GuestRoute><Register /></GuestRoute>} />
         <Route path="/search" element={<SearchBooks />} />
-        <Route path="/books/:isbn" element={<BookDetails />} />
+        <Route path="/books/:id" element={<BookDetails />} />
         <Route
           path="/profile"
           element={
@@ -86,6 +86,10 @@ export default function App() {
         <Route
           path="/admin/book-orders"
           element={<AdminRoute><PublisherOrders /></AdminRoute>}
+        />
+        <Route
+          path="/admin/orders"
+          element={<AdminRoute><OrderHistory admin /></AdminRoute>}
         />
         <Route
           path="/admin/reports"

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { useAuth } from '../AuthContext'
 import NavBar from '../components/NavBar'
+import AdminPageLayout from '../components/AdminPageLayout'
 import { API_ROOT, getErrorMessage, getRequestError, readResponse } from '../api'
 import styles from './OrderHistory.module.css'
 
@@ -27,7 +28,7 @@ function formatMoney(value) {
   return Number.isNaN(amount) ? '0.00' : amount.toFixed(2)
 }
 
-export default function OrderHistory() {
+export default function OrderHistory({ admin = false }) {
   const navigate = useNavigate()
   const { token, user, userLoading, userError, clearToken } = useAuth()
   const [orders, setOrders] = useState([])
@@ -131,6 +132,10 @@ export default function OrderHistory() {
     return <Navigate to="/login" replace />
   }
 
+  if (!admin && user?.is_staff) {
+    return <Navigate to="/admin/orders" replace />
+  }
+
   const hasActiveFilters = Boolean(filters.q || filters.start || filters.end)
 
   function handleFilterSubmit(event) {
@@ -159,24 +164,22 @@ export default function OrderHistory() {
     setFilters({ q: '', start: '', end: '' })
   }
 
-  return (
-    <div className={styles.page}>
-      <NavBar />
-
-      <main className={styles.container}>
+  const content = (
+    <>
         <div className={styles.header}>
           <div>
-            <h1 className={styles.title}>Order History</h1>
-            {user?.is_staff && <p className={styles.count}>All customer orders</p>}
+            {!admin && <h1 className={styles.title}>Order History</h1>}
             {!loading && !error && (
               <p className={styles.count}>
                 {count === 1 ? '1 order' : `${count} orders`}
               </p>
             )}
           </div>
-          <Link className={styles.backLink} to="/profile">
-            Back to profile
-          </Link>
+          {!admin && (
+            <Link className={styles.secondaryBtn} to="/profile">
+              Back to profile
+            </Link>
+          )}
         </div>
 
         <form className={styles.filters} onSubmit={handleFilterSubmit}>
@@ -188,7 +191,7 @@ export default function OrderHistory() {
               id="order-search"
               type="text"
               className={styles.input}
-              placeholder="Book title or ISBN"
+              placeholder={admin ? 'Order id, username, book title or ISBN' : 'Order id, book title or ISBN'}
               value={searchInput}
               onChange={(event) => setSearchInput(event.target.value)}
             />
@@ -248,7 +251,7 @@ export default function OrderHistory() {
             <p className={styles.status}>
               {hasActiveFilters
                 ? 'No orders match your filters.'
-                : "You haven't placed any orders yet."}
+                : admin ? 'No customer orders yet.' : "You haven't placed any orders yet."}
             </p>
             {hasActiveFilters ? (
               <button
@@ -354,7 +357,17 @@ export default function OrderHistory() {
             </button>
           </div>
         )}
-      </main>
+    </>
+  )
+
+  if (admin) {
+    return <AdminPageLayout title="User orders">{content}</AdminPageLayout>
+  }
+
+  return (
+    <div className={styles.page}>
+      <NavBar />
+      <main className={styles.container}>{content}</main>
     </div>
   )
 }
