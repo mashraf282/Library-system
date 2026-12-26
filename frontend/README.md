@@ -12,7 +12,7 @@ React frontend for the library system, built with Vite.
 Clone the repository, then from the repo root move into the frontend folder and install dependencies:
 
 ```bash
-cd frontend/library-system
+cd frontend
 npm install
 ```
 
